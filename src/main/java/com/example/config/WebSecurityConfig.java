@@ -87,7 +87,7 @@ public class WebSecurityConfig {
                         new SimpleGrantedAuthority("ROLE_ALUNO")
                 );
 
-            } else if ("Servidor".equalsIgnoreCase(tipoUsuario)) { //----substituir pelo tipo de user
+            } else if ("Servidor (Docente)".equalsIgnoreCase(tipoUsuario)) { //----substituir pelo tipo de user
 
                 // Regra provisoria, somente para testes
                 permissoes.add(
