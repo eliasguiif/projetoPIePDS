@@ -36,12 +36,23 @@ public class WebSecurityConfig {
     ) throws Exception {
 
         http.authorizeHttpRequests(autorize -> autorize
-                .requestMatchers("/", "/login", "/oauth2/**", "/login/oauth2/**").permitAll()
+        		.requestMatchers(
+        		        "/",
+        		        "/login",
+        		        "/login-admin",
+        		        "/oauth2/**",
+        		        "/login/oauth2/**",
+        		        "/favicon.ico"
+        		).permitAll()
+        		
                 .requestMatchers("/usuarios/**", "/administrativo/**").hasRole("ADMIN")
                 .anyRequest().authenticated()
         )
         .formLogin(formLogin -> formLogin
-                .loginPage("/login")
+                .loginPage("/login-admin")
+                .loginProcessingUrl("/login-admin")
+                .defaultSuccessUrl("/", true)
+                .failureUrl("/login-admin?error")
                 .permitAll()
         )
         
