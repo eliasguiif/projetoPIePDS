@@ -36,6 +36,11 @@ public class SiteController {
 		return "login/login";
 	}
 	
+	@GetMapping("/login-admin")
+	public String loginAdmin() {
+	    return "login/login-admin";
+	}
+	
 	@GetMapping("/logout")
 	public String logout() {
 		return "login/logout";
