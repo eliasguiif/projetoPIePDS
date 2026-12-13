@@ -13,11 +13,7 @@ public class SiteController {
 		return "site/index";
 	}
 	
-	@GetMapping("/administrativo")
-	@PreAuthorize("hasRole('ADMIN')")
-	public String administrativo() {
-		return "site/administrativo";
-	}
+	
 	
 	@GetMapping("/estoque")
 	@PreAuthorize("hasRole('ESTOQUE')")

@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="pt-BR"
+      xmlns:th="http://www.thymeleaf.org">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Configurar horários</title>
+
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/materialize/1.0.0/css/materialize.min.css">
+
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons"
+          rel="stylesheet">
+
+</head>
+
+<body>
+
+    <div th:replace="~{fragments/commons :: cabecalho}"></div>
+
+    <div th:replace="~{fragments/commons :: menu}"></div>
+
+    <main class="container">
+
+        <h4>Configurar horários</h4>
+
+        <h5 th:text="${sala.nome}"></h5>
+
+        <p>Defina os dias e horários em que esta sala
+           estará disponível para os Centros de Aprendizagem.</p>
+
+        <!-- Status da sala -->
+
+        <p th:if="${sala.ativo}"
+           class="green-text text-darken-2">
+            Sala habilitada
+        </p>
+
+        <p th:unless="${sala.ativo}"
+           class="grey-text text-darken-2">
+            Sala desabilitada
+        </p>
+
+        <!-- Mensagens -->
+
+        <div th:if="${mensagem}"
+             class="card-panel green lighten-4 green-text text-darken-4"
+             th:text="${mensagem}">
+        </div>
+
+        <div th:if="${erro}"
+             class="card-panel red lighten-4 red-text text-darken-4"
+             th:text="${erro}">
+        </div>
+
+        <!-- Cadastro de disponibilidade -->
+
+        <div class="card">
+
+            <div class="card-content">
+
+                <span class="card-title">
+                    <i class="material-icons left">event_available</i>
+                    Adicionar disponibilidade
+                </span>
+
+                <form th:action="@{/administrativo/salas/{id}/horarios/cadastrar(id=${sala.id})}"
+                      method="post">
+
+                    <div class="row">
+
+                        <!-- Dia da semana -->
+
+                        <div class="input-field col s12 m4">
+
+                            <select name="diaSemana" required>
+
+                                <option value="" disabled selected>
+                                    Selecione o dia
+                                </option>
+
+                                <option value="MONDAY">Segunda-feira</option>
+                                <option value="TUESDAY">Terça-feira</option>
+                                <option value="WEDNESDAY">Quarta-feira</option>
+                                <option value="THURSDAY">Quinta-feira</option>
+                                <option value="FRIDAY">Sexta-feira</option>
+                                <option value="SATURDAY">Sábado</option>
+                                <option value="SUNDAY">Domingo</option>
+
+                            </select>
+
+                            <label>Dia da semana</label>
+
+                        </div>
+
+                        <!-- Horário inicial -->
+
+                        <div class="input-field col s12 m4">
+
+                            <input type="time"
+                                   id="horaInicio"
+                                   name="horaInicio"
+                                   required>
+
+                            <label for="horaInicio" class="active">
+                                Horário inicial
+                            </label>
+
+                        </div>
+
+                        <!-- Horário final -->
+
+                        <div class="input-field col s12 m4">
+
+                            <input type="time"
+                                   id="horaFim"
+                                   name="horaFim"
+                                   required>
+
+                            <label for="horaFim" class="active">
+                                Horário final
+                            </label>
+
+                        </div>
+
+                    </div>
+
+                    <button type="submit"
+                            class="btn blue darken-2 waves-effect waves-light">
+
+                        <i class="material-icons left">add</i>
+                        Adicionar horário
+
+                    </button>
+
+                </form>
+
+            </div>
+
+        </div>
+
+        <!-- Lista de horários -->
+
+        <div class="card">
+
+            <div class="card-content">
+
+                <span class="card-title">
+                    <i class="material-icons left">schedule</i>
+                    Horários cadastrados
+                </span>
+
+                <table class="highlight responsive-table">
+
+                    <thead>
+
+                        <tr>
+                            <th>Dia da semana</th>
+                            <th>Início</th>
+                            <th>Fim</th>
+                            <th>Ações</th>
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        <tr th:each="horario : ${horarios}">
+
+                            <td th:switch="${horario.diaSemana.name()}">
+
+                                <span th:case="'MONDAY'">Segunda-feira</span>
+                                <span th:case="'TUESDAY'">Terça-feira</span>
+                                <span th:case="'WEDNESDAY'">Quarta-feira</span>
+                                <span th:case="'THURSDAY'">Quinta-feira</span>
+                                <span th:case="'FRIDAY'">Sexta-feira</span>
+                                <span th:case="'SATURDAY'">Sábado</span>
+                                <span th:case="'SUNDAY'">Domingo</span>
+
+                            </td>
+
+                            <td th:text="${#temporals.format(horario.horaInicio, 'HH:mm')}"></td>
+
+                            <td th:text="${#temporals.format(horario.horaFim, 'HH:mm')}"></td>
+
+                            <td>
+
+                                <form th:action="@{/administrativo/salas/{id}/horarios/{horarioId}/excluir(id=${sala.id}, horarioId=${horario.id})}"
+                                      method="post"
+                                      onsubmit="return confirm('Deseja realmente remover este horário?')">
+
+                                    <button type="submit"
+                                            class="btn-small red darken-2 waves-effect waves-light">
+
+                                        <i class="material-icons left">delete</i>
+                                        Excluir
+
+                                    </button>
+
+                                </form>
+
+                            </td>
+
+                        </tr>
+
+                        <tr th:if="${#lists.isEmpty(horarios)}">
+
+                            <td colspan="4" class="center grey-text">
+                                Nenhum horário cadastrado.
+                            </td>
+
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+        <!-- Botão voltar -->
+
+        <a th:href="@{/administrativo}"
+           class="btn grey darken-2 waves-effect waves-light">
+
+            <i class="material-icons left">arrow_back</i>
+            Voltar
+
+        </a>
+
+        <br><br>
+
+    </main>
+
+    <div th:replace="~{fragments/commons :: rodape}"></div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/materialize/1.0.0/js/materialize.min.js"></script>
+
+    <script>
+
+        document.addEventListener('DOMContentLoaded', function() {
+
+            var selects = document.querySelectorAll('select');
+
+            M.FormSelect.init(selects);
+
+        });
+
+    </script>
+
+</body>
+
+</html>
