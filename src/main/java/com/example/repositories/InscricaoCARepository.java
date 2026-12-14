@@ -43,5 +43,9 @@ public interface InscricaoCARepository
             Long alunoId,
             LocalDate dataAtendimento,
             StatusInscricao status);
+ // Buscar todas as inscricoes de um aluno
+
+    List<InscricaoCA> findByAlunoIdOrderByDataAtendimentoDesc(
+            Long alunoId);
 
 }
