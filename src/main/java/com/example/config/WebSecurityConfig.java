@@ -1,6 +1,15 @@
 package com.example.config;
 
 import org.springframework.context.annotation.Bean;
+
+import org.springframework.beans.factory.annotation.Autowired;
+
+import com.example.services.SuapUsuarioService;
+import com.example.models.Usuario;
+
+import java.util.Map;
+import java.util.HashMap;
+
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -28,6 +37,9 @@ import org.springframework.security.oauth2.client.userinfo.DefaultOAuth2UserServ
 @EnableWebSecurity
 @EnableMethodSecurity
 public class WebSecurityConfig {
+	
+	@Autowired
+	private SuapUsuarioService suapUsuarioService;
 
     @Bean
     public SecurityFilterChain filterChain(
@@ -81,38 +93,46 @@ public class WebSecurityConfig {
     @Bean
     public OAuth2UserService<OAuth2UserRequest, OAuth2User> suapUserService() {
 
-        DefaultOAuth2UserService service = new DefaultOAuth2UserService();
+        DefaultOAuth2UserService service =
+                new DefaultOAuth2UserService();
 
         return userRequest -> {
 
-            OAuth2User usuario = service.loadUser(userRequest);
+            OAuth2User usuarioSuap = service.loadUser(userRequest);
 
-            String tipoUsuario = usuario.getAttribute("tipo_usuario");
+            // Cadastrar ou atualizar usuario no MySQL
 
-            Set<GrantedAuthority> permissoes =
-                    new HashSet<>(usuario.getAuthorities());
+            Usuario usuario = suapUsuarioService
+                    .salvarUsuario(usuarioSuap);
 
-            if ("Aluno".equalsIgnoreCase(tipoUsuario)) {
+            // Definir permissoes
 
-                permissoes.add(
-                        new SimpleGrantedAuthority("ROLE_ALUNO")
-                );
+            Set<GrantedAuthority> permissoes = new HashSet<>();
 
-            } else if ("Servidor (Docente)".equalsIgnoreCase(tipoUsuario)) { //----substituir pelo tipo de user
+            usuario.getPapeis().forEach(papel ->
+                    permissoes.add(
+                            new SimpleGrantedAuthority(papel.getNome())
+                    )
+            );
 
-                // Regra provisoria, somente para testes
-                permissoes.add(
-                        new SimpleGrantedAuthority("ROLE_PROFESSOR")
-                );
+            // Manter somente os atributos necessarios
 
-            }
+            Map<String, Object> atributos = new HashMap<>();
 
-            System.out.println("Tipo de usuario: " + tipoUsuario);
+            atributos.put("identificacao", usuario.getMatricula());
+            atributos.put("nome", usuario.getNome());
+            atributos.put("email", usuario.getEmail());
+            atributos.put("tipo_usuario",
+                    usuarioSuap.getAttribute("tipo_usuario"));
+
+            System.out.println("Tipo de usuario: "
+                    + usuarioSuap.getAttribute("tipo_usuario"));
+
             System.out.println("Permissoes: " + permissoes);
 
             return new DefaultOAuth2User(
                     permissoes,
-                    usuario.getAttributes(),
+                    atributos,
                     "identificacao"
             );
         };
