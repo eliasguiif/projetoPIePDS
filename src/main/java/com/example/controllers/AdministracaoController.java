@@ -1,5 +1,6 @@
 package com.example.controllers;
 
+import com.example.repositories.CentroAprendizagemRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -25,11 +26,13 @@ import org.springframework.transaction.annotation.Transactional;
 import com.example.models.DisponibilidadeSala;
 import com.example.repositories.DisponibilidadeSalaRepository;
 
-
 @Controller
 @RequestMapping("/administrativo")
 public class AdministracaoController {
 
+	@Autowired
+	private CentroAprendizagemRepository centroAprendizagemRepository;
+	
     @Autowired
     private DisciplinaRepository disciplinaRepository;
 
@@ -305,6 +308,15 @@ public class AdministracaoController {
             return "redirect:/administrativo";
         }
 
+        if (centroAprendizagemRepository.existsByDisciplinaId(id)) {
+
+            redirectAttributes.addFlashAttribute("erro",
+                    "Esta disciplina possui CAs vinculados. "
+                    + "Você pode desabilitá-la, mas não excluí-la.");
+
+            return "redirect:/administrativo";
+        }
+
         disciplinaRepository.delete(disciplina);
 
         redirectAttributes.addFlashAttribute("mensagem",
@@ -318,13 +330,21 @@ public class AdministracaoController {
             @PathVariable Long id,
             RedirectAttributes redirectAttributes) {
 
-        Sala sala = salaRepository
-                .findById(id).orElse(null);
+        Sala sala = salaRepository.findById(id).orElse(null);
 
         if (sala == null) {
 
             redirectAttributes.addFlashAttribute("erro",
                     "Sala não encontrada.");
+
+            return "redirect:/administrativo";
+        }
+
+        if (centroAprendizagemRepository.existsBySalaId(id)) {
+
+            redirectAttributes.addFlashAttribute("erro",
+                    "Esta sala possui CAs vinculados. "
+                    + "Você pode desabilitá-la, mas não excluí-la.");
 
             return "redirect:/administrativo";
         }

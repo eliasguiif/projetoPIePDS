@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="pt-BR"
+      xmlns:th="http://www.thymeleaf.org">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Editar CA</title>
+
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/materialize/1.0.0/css/materialize.min.css">
+
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons"
+          rel="stylesheet">
+
+</head>
+
+<body>
+
+    <div th:replace="~{fragments/commons :: cabecalho}"></div>
+
+    <div th:replace="~{fragments/commons :: menu}"></div>
+
+
+    <main class="container">
+
+        <h4>Editar Centro de Aprendizagem</h4>
+
+        <p class="grey-text text-darken-1">
+            Altere as informações do CA cadastrado.
+        </p>
+
+
+        <!-- Mensagem de erro -->
+
+        <div th:if="${erro}"
+             class="card-panel red lighten-4 red-text text-darken-4">
+
+            <span th:text="${erro}"></span>
+
+        </div>
+
+
+        <div class="card">
+
+            <div class="card-content">
+
+                <p>
+
+                    Responsável:
+
+                    <strong th:text="${ca.responsavel.nome}">
+                    </strong>
+
+                </p>
+
+                <br>
+
+
+                <form th:action="@{/meus-cas/{id}/editar(id=${ca.id})}"
+                      method="post">
+
+                    <div class="row">
+
+
+                        <!-- Disciplina -->
+
+                        <div class="input-field col s12 m6">
+
+                            <select name="disciplinaId" required>
+
+                                <option value="" disabled
+                                        th:selected="${!ca.disciplina.ativo}">
+                                    Selecione uma disciplina
+                                </option>
+
+                                <option th:each="disciplina : ${disciplinas}"
+                                        th:value="${disciplina.id}"
+                                        th:text="${disciplina.nome}"
+                                        th:selected="${disciplina.id == ca.disciplina.id}">
+                                </option>
+
+                            </select>
+
+                            <label>Disciplina</label>
+
+                        </div>
+
+
+                        <!-- Dia da semana -->
+
+                        <div class="input-field col s12 m6">
+
+                            <select id="diaSemana" name="diaSemana" required>
+
+                                <option value="MONDAY"
+                                        th:selected="${ca.diaSemana.name() == 'MONDAY'}">
+                                    Segunda-feira
+                                </option>
+
+                                <option value="TUESDAY"
+                                        th:selected="${ca.diaSemana.name() == 'TUESDAY'}">
+                                    Terça-feira
+                                </option>
+
+                                <option value="WEDNESDAY"
+                                        th:selected="${ca.diaSemana.name() == 'WEDNESDAY'}">
+                                    Quarta-feira
+                                </option>
+
+                                <option value="THURSDAY"
+                                        th:selected="${ca.diaSemana.name() == 'THURSDAY'}">
+                                    Quinta-feira
+                                </option>
+
+                                <option value="FRIDAY"
+                                        th:selected="${ca.diaSemana.name() == 'FRIDAY'}">
+                                    Sexta-feira
+                                </option>
+
+                                <option value="SATURDAY"
+                                        th:selected="${ca.diaSemana.name() == 'SATURDAY'}">
+                                    Sábado
+                                </option>
+
+                                <option value="SUNDAY"
+                                        th:selected="${ca.diaSemana.name() == 'SUNDAY'}">
+                                    Domingo
+                                </option>
+
+                            </select>
+
+                            <label>Dia da semana</label>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="row">
+
+
+                        <!-- Horario inicial -->
+
+                        <div class="input-field col s12 m6">
+
+                            <input type="time"
+                                   id="horaInicio"
+                                   name="horaInicio"
+                                   th:value="${#temporals.format(ca.horaInicio, 'HH:mm')}"
+                                   required>
+
+                            <label for="horaInicio" class="active">
+                                Horário inicial
+                            </label>
+
+                        </div>
+
+
+                        <!-- Horario final -->
+
+                        <div class="input-field col s12 m6">
+
+                            <input type="time"
+                                   id="horaFim"
+                                   name="horaFim"
+                                   th:value="${#temporals.format(ca.horaFim, 'HH:mm')}"
+                                   required>
+
+                            <label for="horaFim" class="active">
+                                Horário final
+                            </label>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="row">
+
+
+                        <!-- Sala -->
+
+                        <div class="input-field col s12 m6">
+
+    <select id="salaId"
+            name="salaId"
+            th:data-url="@{/meus-cas/salas-disponiveis}"
+            th:data-ca-id="${ca.id}"
+            th:data-sala-atual="${ca.sala.id}"
+            required
+            disabled>
+
+        <option value="" disabled selected>
+            Consultando salas...
+        </option>
+
+    </select>
+
+    <label>Sala</label>
+
+    <span id="mensagemSalas"
+          class="helper-text">
+    </span>
+
+</div>
+
+
+                        <!-- Limite de alunos -->
+
+                        <div class="input-field col s12 m6">
+
+                            <input type="number"
+                                   id="limiteAlunos"
+                                   name="limiteAlunos"
+                                   th:value="${ca.limiteAlunos}"
+                                   min="1"
+                                   required>
+
+                            <label for="limiteAlunos" class="active">
+                                Limite de alunos
+                            </label>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- Botoes -->
+
+                    <button type="submit"
+        id="btnSalvarCA"
+        class="btn waves-effect waves-light blue darken-2"
+        disabled>
+
+    <i class="material-icons left">save</i>
+
+    Salvar alterações
+
+</button>
+
+
+                    <a th:href="@{/meus-cas}"
+                       class="btn waves-effect waves-light grey darken-1">
+
+                        Cancelar
+
+                    </a>
+
+                </form>
+
+            </div>
+
+        </div>
+
+    </main>
+
+
+    <div th:replace="~{fragments/commons :: rodape}"></div>
+
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/materialize/1.0.0/js/materialize.min.js">
+    </script>
+
+   <script>
+
+    document.addEventListener('DOMContentLoaded', function () {
+
+        M.FormSelect.init(document.querySelectorAll('select'));
+
+        const diaSemana = document.getElementById('diaSemana');
+        const horaInicio = document.getElementById('horaInicio');
+        const horaFim = document.getElementById('horaFim');
+        const salaSelect = document.getElementById('salaId');
+        const mensagem = document.getElementById('mensagemSalas');
+        const btnSalvar = document.getElementById('btnSalvarCA');
+
+        let consultaAtual = 0;
+
+
+        // Atualizar componente visual do Materialize
+
+        function atualizarSelect() {
+
+            const instancia = M.FormSelect.getInstance(salaSelect);
+
+            if (instancia) {
+
+                instancia.destroy();
+            }
+
+            M.FormSelect.init(salaSelect);
+        }
+
+
+        // Limpar as opcoes do campo de salas
+
+        function limparSalas(texto) {
+
+            salaSelect.innerHTML = '';
+
+            const opcao = new Option(texto, '');
+
+            opcao.disabled = true;
+            opcao.selected = true;
+
+            salaSelect.add(opcao);
+
+            salaSelect.disabled = true;
+
+            btnSalvar.disabled = true;
+
+            atualizarSelect();
+        }
+
+
+        // Consultar salas disponiveis no backend
+
+        async function buscarSalas() {
+
+            const numeroConsulta = ++consultaAtual;
+
+            const salaAnterior = salaSelect.value
+                    || salaSelect.dataset.salaAtual
+                    || '';
+
+            delete salaSelect.dataset.salaAtual;
+
+            const dia = diaSemana.value;
+            const inicio = horaInicio.value;
+            const fim = horaFim.value;
+
+
+            // Verificar preenchimento dos campos
+
+            if (!dia || !inicio || !fim) {
+
+                limparSalas('Selecione o dia e os horários');
+
+                mensagem.textContent =
+                        'Informe o dia e os horários do CA.';
+
+                return;
+            }
+
+
+            // Verificar se o horario e valido
+
+            if (fim <= inicio) {
+
+                limparSalas('Horário inválido');
+
+                mensagem.textContent =
+                        'O horário final deve ser posterior ao inicial.';
+
+                return;
+            }
+
+
+            limparSalas('Buscando salas...');
+
+            mensagem.textContent =
+                    'Consultando disponibilidade...';
+
+
+            // Montar os parametros da requisicao
+
+            const parametros = new URLSearchParams({
+
+                diaSemana: dia,
+
+                horaInicio: inicio,
+
+                horaFim: fim
+
+            });
+
+
+            // Caso esteja editando um CA
+
+            if (salaSelect.dataset.caId) {
+
+                parametros.set(
+                        'caId',
+                        salaSelect.dataset.caId
+                );
+            }
+
+
+            try {
+
+                const resposta = await fetch(
+
+                    salaSelect.dataset.url
+                    + '?'
+                    + parametros.toString()
+
+                );
+
+                if (!resposta.ok) {
+
+                    throw new Error('Erro na consulta');
+                }
+
+                const salas = await resposta.json();
+
+
+                // Ignorar respostas de consultas antigas
+
+                if (numeroConsulta !== consultaAtual) {
+
+                    return;
+                }
+
+
+                // Verificar se existem salas disponiveis
+
+                if (salas.length === 0) {
+
+                    limparSalas('Nenhuma sala disponível');
+
+                    mensagem.textContent =
+                            'Nenhuma sala disponível neste horário.';
+
+                    return;
+                }
+
+
+                // Preencher campo de salas
+
+                salaSelect.innerHTML = '';
+
+                const opcaoInicial =
+                        new Option('Selecione uma sala', '');
+
+                opcaoInicial.disabled = true;
+                opcaoInicial.selected = true;
+
+                salaSelect.add(opcaoInicial);
+
+
+                salas.forEach(function (sala) {
+
+                    salaSelect.add(
+
+                        new Option(sala.nome, sala.id)
+
+                    );
+                });
+
+
+                salaSelect.disabled = false;
+
+
+                // Preservar a sala anterior se ainda disponivel
+
+                const salaAindaDisponivel = salas.some(
+
+                    sala => String(sala.id) === salaAnterior
+
+                );
+
+                if (salaAindaDisponivel) {
+
+                    salaSelect.value = salaAnterior;
+                }
+
+
+                mensagem.textContent =
+                        salas.length + ' sala(s) disponível(is).';
+
+                btnSalvar.disabled = !salaSelect.value;
+
+                atualizarSelect();
+
+
+            } catch (erro) {
+
+                if (numeroConsulta !== consultaAtual) {
+
+                    return;
+                }
+
+                limparSalas('Erro ao consultar salas');
+
+                mensagem.textContent =
+                        'Não foi possível consultar as salas.';
+
+                console.error(erro);
+            }
+        }
+
+
+        // Detectar alteracoes nos campos
+
+        diaSemana.addEventListener('change', buscarSalas);
+
+        horaInicio.addEventListener('change', buscarSalas);
+
+        horaFim.addEventListener('change', buscarSalas);
+
+
+        salaSelect.addEventListener('change', function () {
+
+            btnSalvar.disabled = !salaSelect.value;
+        });
+
+
+        // Consultar ao carregar a pagina
+
+        buscarSalas();
+
+    });
+
+</script>
+
+</body>
+
+</html>
