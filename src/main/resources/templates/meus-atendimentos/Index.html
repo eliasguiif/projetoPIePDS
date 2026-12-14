@@ -1,0 +1,1054 @@
+<!DOCTYPE html>
+
+<html lang="pt-BR"
+      xmlns:th="http://www.thymeleaf.org">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Meus atendimentos</title>
+
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/materialize/1.0.0/css/materialize.min.css">
+
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons"
+          rel="stylesheet">
+
+
+    <style>
+
+        .indicador {
+            min-height: 155px;
+            border-radius: 8px;
+        }
+
+        .numero-indicador {
+            font-size: 36px;
+            font-weight: bold;
+            margin: 5px 0;
+        }
+
+        .titulo-secao {
+            margin-top: 35px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .info-ca {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin: 12px 0;
+        }
+
+        .info-ca i {
+            font-size: 20px;
+        }
+
+        .card-atendimento {
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .status-atendimento {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 15px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .informacoes-cancelamento {
+            padding: 12px;
+            border-radius: 6px;
+            margin-top: 15px;
+        }
+
+        .botao-cancelamento {
+            width: 100%;
+        }
+
+        .mensagem-vazia {
+            padding: 25px;
+            border-radius: 8px;
+        }
+
+        .tabela-historico {
+            overflow-x: auto;
+        }
+
+        .tabela-historico table {
+            min-width: 650px;
+        }
+
+        main {
+            padding-bottom: 40px;
+        }
+.card-solicitacao {
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.assunto-solicitacao {
+    padding: 12px;
+    margin-top: 15px;
+    margin-bottom: 15px;
+    border-radius: 6px;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+}
+
+.data-solicitacao {
+    font-size: 12px;
+    margin-top: 15px;
+}
+
+.botao-solicitacao {
+    width: 100%;
+}
+    </style>
+
+</head>
+
+
+<body>
+
+
+    <!-- Cabecalho -->
+
+    <div th:replace="~{fragments/commons :: cabecalho}"></div>
+
+
+    <!-- Menu -->
+
+    <div th:replace="~{fragments/commons :: menu}"></div>
+
+
+    <main class="container">
+
+
+        <!-- Titulo da pagina -->
+
+       <div class="row"
+     style="display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            margin-bottom: 0;">
+
+
+    <div class="col s12 m7">
+
+        <h4 class="blue-text text-darken-2">
+
+            Meus atendimentos
+
+        </h4>
+
+    </div>
+
+
+    <div class="col s12 m5 right-align">
+
+        <a th:href="@{/meus-atendimentos/solicitar}"
+           class="btn blue darken-2 waves-effect waves-light">
+
+            <i class="material-icons left">
+                add
+            </i>
+
+            Solicitar atendimento
+
+        </a>
+
+    </div>
+
+</div>
+
+        <p class="grey-text text-darken-1">
+
+            Acompanhe suas inscrições nos Centros de
+            Aprendizagem e consulte seu histórico de atendimentos.
+
+        </p>
+
+
+        <!-- Mensagem de sucesso -->
+
+        <div th:if="${mensagem}"
+             class="card-panel green lighten-4 green-text text-darken-4">
+
+            <span th:text="${mensagem}"></span>
+
+        </div>
+
+
+        <!-- Mensagem de erro -->
+
+        <div th:if="${erro}"
+             class="card-panel red lighten-4 red-text text-darken-4">
+
+            <span th:text="${erro}"></span>
+
+        </div>
+
+
+        <!-- Indicadores -->
+
+        <div class="row">
+
+
+            <!-- Proximos atendimentos -->
+
+            <div class="col s12 m4">
+
+                <div class="card-panel center indicador">
+
+                    <i class="material-icons medium blue-text">
+                        event_available
+                    </i>
+
+                    <div class="numero-indicador blue-text text-darken-2"
+                         th:text="${totalProximos}">
+
+                        0
+
+                    </div>
+
+                    <span>Próximos atendimentos</span>
+
+                </div>
+
+            </div>
+
+
+            <!-- Atendimentos encerrados -->
+
+            <div class="col s12 m4">
+
+                <div class="card-panel center indicador">
+
+                    <i class="material-icons medium grey-text">
+                        history
+                    </i>
+
+                    <div class="numero-indicador grey-text text-darken-2"
+                         th:text="${totalEncerrados}">
+
+                        0
+
+                    </div>
+
+                    <span>Atendimentos encerrados</span>
+
+                </div>
+
+            </div>
+
+
+            <!-- Inscricoes canceladas -->
+
+            <div class="col s12 m4">
+
+                <div class="card-panel center indicador">
+
+                    <i class="material-icons medium red-text">
+                        event_busy
+                    </i>
+
+                    <div class="numero-indicador red-text text-darken-2"
+                         th:text="${totalCancelados}">
+
+                        0
+
+                    </div>
+
+                    <span>Inscrições canceladas</span>
+
+                </div>
+
+            </div>
+
+        </div>
+
+<!-- Minhas solicitacoes -->
+
+<h5 class="titulo-secao">
+
+    <i class="material-icons blue-text">
+        assignment
+    </i>
+
+    Minhas solicitações
+
+</h5>
+
+
+<!-- Nenhuma solicitacao -->
+
+<div th:if="${#lists.isEmpty(solicitacoes)}"
+     class="card-panel center grey lighten-4 mensagem-vazia">
+
+    <i class="material-icons medium grey-text">
+        assignment
+    </i>
+
+    <h6>Você ainda não possui solicitações</h6>
+
+    <p class="grey-text text-darken-1">
+
+        Solicite um atendimento de acordo com
+        suas necessidades.
+
+    </p>
+
+    <a th:href="@{/meus-atendimentos/solicitar}"
+       class="btn blue darken-2 waves-effect waves-light">
+
+        <i class="material-icons left">
+            add
+        </i>
+
+        Solicitar atendimento
+
+    </a>
+
+</div>
+
+
+<!-- Cards das solicitacoes -->
+
+<div class="row"
+     th:unless="${#lists.isEmpty(solicitacoes)}">
+
+
+    <div class="col s12 m6"
+         th:each="solicitacao : ${solicitacoes}">
+
+
+        <div class="card card-solicitacao">
+
+
+            <div class="card-content">
+
+
+                <!-- Disciplina -->
+
+                <span class="card-title blue-text text-darken-2"
+                      th:text="${solicitacao.disciplina.nome}">
+
+                    Disciplina
+
+                </span>
+
+
+                <!-- Status da solicitacao -->
+
+                <div th:switch="${solicitacao.status.name()}">
+
+
+                    <span th:case="'PENDENTE'"
+                          class="status-atendimento
+                                 orange lighten-4
+                                 orange-text text-darken-4">
+
+                        Pendente
+
+                    </span>
+
+
+                    <span th:case="'ACEITA'"
+                          class="status-atendimento
+                                 green lighten-4
+                                 green-text text-darken-3">
+
+                        Aceita
+
+                    </span>
+
+
+                    <span th:case="'RECUSADA'"
+                          class="status-atendimento
+                                 red lighten-4
+                                 red-text text-darken-3">
+
+                        Recusada
+
+                    </span>
+
+
+                    <span th:case="'CANCELADA'"
+                          class="status-atendimento
+                                 grey lighten-2
+                                 grey-text text-darken-3">
+
+                        Cancelada
+
+                    </span>
+
+
+                </div>
+
+
+                <!-- Data desejada -->
+
+                <div class="info-ca">
+
+                    <i class="material-icons blue-text">
+                        calendar_today
+                    </i>
+
+                    <span th:text="${#temporals.format(
+                            solicitacao.dataAtendimento,
+                            'dd/MM/yyyy')}">
+
+                    </span>
+
+                </div>
+
+
+                <!-- Horario desejado -->
+
+                <div class="info-ca">
+
+                    <i class="material-icons blue-text">
+                        access_time
+                    </i>
+
+                    <span th:text="${#temporals.format(
+                            solicitacao.horaInicio, 'HH:mm')
+                            + ' às ' +
+                            #temporals.format(
+                            solicitacao.horaFim, 'HH:mm')}">
+
+                    </span>
+
+                </div>
+
+
+                <!-- Assunto -->
+
+                <strong>Assunto do atendimento:</strong>
+
+                <div class="assunto-solicitacao grey lighten-4"
+                     th:text="${solicitacao.assunto}">
+
+                </div>
+
+
+                <!-- Professor responsavel -->
+
+                <div class="info-ca"
+                     th:if="${solicitacao.responsavel != null}">
+
+                    <i class="material-icons blue-text">
+                        person
+                    </i>
+
+                    <span th:text="${solicitacao.responsavel.nome}">
+                    </span>
+
+                </div>
+
+
+                <!-- Sala -->
+
+                <div class="info-ca"
+                     th:if="${solicitacao.sala != null}">
+
+                    <i class="material-icons blue-text">
+                        place
+                    </i>
+
+                    <span th:text="${solicitacao.sala.nome}">
+                    </span>
+
+                </div>
+
+
+                <!-- Mensagens de acordo com o status -->
+
+                <div th:switch="${solicitacao.status.name()}">
+
+
+                    <p th:case="'PENDENTE'"
+                       class="orange-text text-darken-4">
+
+                        Aguardando aprovação de um professor.
+
+                    </p>
+
+
+                    <p th:case="'ACEITA'"
+                       class="green-text text-darken-2">
+
+                        Sua solicitação foi aceita.
+
+                    </p>
+
+
+                    <p th:case="'RECUSADA'"
+                       class="red-text text-darken-2">
+
+                        Sua solicitação foi recusada.
+
+                    </p>
+
+
+                    <p th:case="'CANCELADA'"
+                       class="grey-text text-darken-2">
+
+                        Esta solicitação foi cancelada.
+
+                    </p>
+
+
+                </div>
+
+
+                <!-- Data de envio -->
+
+                <p class="data-solicitacao grey-text"
+                   th:text="${'Solicitado em: ' +
+                           #temporals.format(
+                           solicitacao.dataSolicitacao,
+                           'dd/MM/yyyy HH:mm')}">
+
+                </p>
+
+
+            </div>
+
+
+            <!-- Cancelamento -->
+
+           <!-- Cancelamento da solicitacao -->
+
+<div class="card-action"
+
+     th:if="${solicitacao.status.name() == 'PENDENTE'
+              or solicitacao.status.name() == 'ACEITA'}">
+
+
+    <!-- Cancelamento disponivel -->
+
+    <form th:if="${podeCancelarSolicitacao[solicitacao.id]}"
+
+          th:action="@{/meus-atendimentos/solicitacoes/{id}/cancelar(id=${solicitacao.id})}"
+
+          method="post"
+
+          onsubmit="return confirm('Deseja realmente cancelar esta solicitação?');">
+
+
+        <button type="submit"
+                class="btn red darken-2 waves-effect waves-light botao-solicitacao">
+
+            <i class="material-icons left">
+                cancel
+            </i>
+
+            Cancelar solicitação
+
+        </button>
+
+
+    </form>
+
+
+    <!-- Cancelamento indisponivel -->
+
+    <button th:unless="${podeCancelarSolicitacao[solicitacao.id]}"
+
+            type="button"
+
+            class="btn botao-solicitacao"
+
+            disabled>
+
+        Prazo encerrado
+
+    </button>
+
+
+</div>
+
+
+        </div>
+
+
+    </div>
+
+
+</div>
+
+        <!-- Proximos atendimentos -->
+
+        <h5 class="titulo-secao">
+
+            <i class="material-icons blue-text">
+                event_available
+            </i>
+
+            Próximos atendimentos
+
+        </h5>
+
+
+        <!-- Nenhum proximo atendimento -->
+
+        <div th:if="${#lists.isEmpty(proximos)}"
+             class="card-panel center grey lighten-4 mensagem-vazia">
+
+            <i class="material-icons medium grey-text">
+                event_note
+            </i>
+
+            <h6>Você não possui próximos atendimentos</h6>
+
+            <p class="grey-text text-darken-1">
+
+                Consulte os Centros de Aprendizagem
+                disponíveis e realize uma inscrição.
+
+            </p>
+
+            <a th:href="@{/centros-aprendizagem}"
+               class="btn blue darken-2 waves-effect waves-light">
+
+                Consultar CAs
+
+            </a>
+
+        </div>
+
+
+        <!-- Cards dos proximos atendimentos -->
+
+        <div class="row"
+             th:unless="${#lists.isEmpty(proximos)}">
+
+
+            <div class="col s12 m6"
+                 th:each="inscricao : ${proximos}">
+
+
+                <div class="card card-atendimento">
+
+
+                    <div class="card-content">
+
+
+                        <!-- Disciplina -->
+
+                        <span class="card-title blue-text text-darken-2"
+                              th:text="${inscricao.ca.disciplina.nome}">
+
+                            Disciplina
+
+                        </span>
+
+
+                        <!-- Status -->
+
+                        <span class="status-atendimento
+                                     green lighten-4
+                                     green-text text-darken-3">
+
+                            Inscrição confirmada
+
+                        </span>
+
+
+                        <!-- Responsavel -->
+
+                        <div class="info-ca">
+
+                            <i class="material-icons blue-text">
+                                person
+                            </i>
+
+                            <span th:text="${inscricao.ca.responsavel.nome}">
+                            </span>
+
+                        </div>
+
+
+                        <!-- Data do atendimento -->
+
+                        <div class="info-ca">
+
+                            <i class="material-icons blue-text">
+                                calendar_today
+                            </i>
+
+                            <span th:text="${#temporals.format(
+                                    inscricao.dataAtendimento,
+                                    'dd/MM/yyyy')}">
+
+                            </span>
+
+                        </div>
+
+
+                        <!-- Horario -->
+
+                        <div class="info-ca">
+
+                            <i class="material-icons blue-text">
+                                access_time
+                            </i>
+
+                            <span th:text="${#temporals.format(
+                                    inscricao.ca.horaInicio, 'HH:mm')
+                                    + ' às ' +
+                                    #temporals.format(
+                                    inscricao.ca.horaFim, 'HH:mm')}">
+
+                            </span>
+
+                        </div>
+
+
+                        <!-- Sala -->
+
+                        <div class="info-ca">
+
+                            <i class="material-icons blue-text">
+                                place
+                            </i>
+
+                            <span th:text="${inscricao.ca.sala.nome}">
+                            </span>
+
+                        </div>
+
+
+                        <!-- Prazo de cancelamento -->
+
+                        <div class="informacoes-cancelamento grey lighten-4">
+
+                            <p>
+
+                                <strong>Prazo de cancelamento:</strong>
+
+                            </p>
+
+                            <p th:text="${#temporals.format(
+                                    prazosCancelamento[inscricao.id],
+                                    'dd/MM/yyyy HH:mm')}">
+
+                            </p>
+
+
+                            <p th:if="${podeCancelar[inscricao.id]}"
+                               class="green-text text-darken-2">
+
+                                Cancelamento disponível.
+
+                            </p>
+
+
+                            <p th:unless="${podeCancelar[inscricao.id]}"
+                               class="red-text text-darken-2">
+
+                                Prazo de cancelamento encerrado.
+
+                            </p>
+
+                        </div>
+
+                    </div>
+
+
+                  <div class="card-action">
+
+
+    <!-- Cancelamento disponivel -->
+
+    <form th:if="${podeCancelar[inscricao.id]}"
+
+          th:action="@{/meus-atendimentos/{id}/cancelar-inscricao(id=${inscricao.ca.id})}"
+
+          method="post"
+
+          onsubmit="return confirm('Deseja realmente cancelar sua inscrição neste atendimento?');">
+
+
+        <input type="hidden"
+               name="dataAtendimento"
+               th:value="${inscricao.dataAtendimento}">
+
+
+        <button type="submit"
+                class="btn red darken-2 waves-effect waves-light botao-cancelamento">
+
+            <i class="material-icons left">
+                cancel
+            </i>
+
+            Cancelar inscrição
+
+        </button>
+
+
+    </form>
+
+
+    <!-- Prazo de cancelamento encerrado -->
+
+    <button th:unless="${podeCancelar[inscricao.id]}"
+            type="button"
+            class="btn botao-cancelamento"
+            disabled>
+
+        Prazo encerrado
+
+    </button>
+
+
+</div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- Atendimentos encerrados -->
+
+        <h5 class="titulo-secao">
+
+            <i class="material-icons grey-text">
+                history
+            </i>
+
+            Atendimentos encerrados
+
+        </h5>
+
+
+        <!-- Nenhum atendimento encerrado -->
+
+        <div th:if="${#lists.isEmpty(encerrados)}"
+             class="card-panel center grey lighten-4 mensagem-vazia">
+
+            <i class="material-icons medium grey-text">
+                history
+            </i>
+
+            <p>Você ainda não possui atendimentos encerrados.</p>
+
+        </div>
+
+
+        <!-- Tabela de atendimentos encerrados -->
+
+        <div th:unless="${#lists.isEmpty(encerrados)}"
+             class="card-panel tabela-historico">
+
+            <table class="striped highlight">
+
+                <thead>
+
+                    <tr>
+
+                        <th>Disciplina</th>
+
+                        <th>Responsável</th>
+
+                        <th>Data</th>
+
+                        <th>Horário</th>
+
+                        <th>Sala</th>
+
+                        <th>Situação</th>
+
+                    </tr>
+
+                </thead>
+
+
+                <tbody>
+
+                    <tr th:each="inscricao : ${encerrados}">
+
+
+                        <td th:text="${inscricao.ca.disciplina.nome}">
+                        </td>
+
+
+                        <td th:text="${inscricao.ca.responsavel.nome}">
+                        </td>
+
+
+                        <td th:text="${#temporals.format(
+                                inscricao.dataAtendimento,
+                                'dd/MM/yyyy')}">
+                        </td>
+
+
+                        <td th:text="${#temporals.format(
+                                inscricao.ca.horaInicio, 'HH:mm')
+                                + ' às ' +
+                                #temporals.format(
+                                inscricao.ca.horaFim, 'HH:mm')}">
+                        </td>
+
+
+                        <td th:text="${inscricao.ca.sala.nome}">
+                        </td>
+
+
+                        <td>
+
+                            <span class="status-atendimento
+                                         grey lighten-2
+                                         grey-text text-darken-3">
+
+                                Encerrado
+
+                            </span>
+
+                        </td>
+
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+
+        <!-- Inscricoes canceladas -->
+
+        <h5 class="titulo-secao">
+
+            <i class="material-icons red-text">
+                event_busy
+            </i>
+
+            Inscrições canceladas
+
+        </h5>
+
+
+        <!-- Nenhuma inscricao cancelada -->
+
+        <div th:if="${#lists.isEmpty(cancelados)}"
+             class="card-panel center grey lighten-4 mensagem-vazia">
+
+            <i class="material-icons medium grey-text">
+                event_busy
+            </i>
+
+            <p>Você não possui inscrições canceladas.</p>
+
+        </div>
+
+
+        <!-- Tabela de inscricoes canceladas -->
+
+        <div th:unless="${#lists.isEmpty(cancelados)}"
+             class="card-panel tabela-historico">
+
+            <table class="striped highlight">
+
+                <thead>
+
+                    <tr>
+
+                        <th>Disciplina</th>
+
+                        <th>Responsável</th>
+
+                        <th>Data</th>
+
+                        <th>Horário</th>
+
+                        <th>Sala</th>
+
+                        <th>Situação</th>
+
+                    </tr>
+
+                </thead>
+
+
+                <tbody>
+
+                    <tr th:each="inscricao : ${cancelados}">
+
+
+                        <td th:text="${inscricao.ca.disciplina.nome}">
+                        </td>
+
+
+                        <td th:text="${inscricao.ca.responsavel.nome}">
+                        </td>
+
+
+                        <td th:text="${#temporals.format(
+                                inscricao.dataAtendimento,
+                                'dd/MM/yyyy')}">
+                        </td>
+
+
+                        <td th:text="${#temporals.format(
+                                inscricao.ca.horaInicio, 'HH:mm')
+                                + ' às ' +
+                                #temporals.format(
+                                inscricao.ca.horaFim, 'HH:mm')}">
+                        </td>
+
+
+                        <td th:text="${inscricao.ca.sala.nome}">
+                        </td>
+
+
+                        <td>
+
+                            <span class="status-atendimento
+                                         red lighten-4
+                                         red-text text-darken-3">
+
+                                Cancelado
+
+                            </span>
+
+                        </td>
+
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+
+    </main>
+
+
+    <!-- Rodape -->
+
+    <div th:replace="~{fragments/commons :: rodape}"></div>
+
+
+    <!-- Materialize JS -->
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/materialize/1.0.0/js/materialize.min.js">
+    </script>
+
+
+</body>
+
+</html>
