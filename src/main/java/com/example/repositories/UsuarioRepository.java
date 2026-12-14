@@ -1,11 +1,23 @@
 package com.example.repositories;
 
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 import com.example.models.Usuario;
 
-public interface UsuarioRepository extends JpaRepository<Usuario, Long> {
+import jakarta.persistence.LockModeType;
 
-	Usuario findByMatricula(String matricula);
-	
+public interface UsuarioRepository
+        extends JpaRepository<Usuario, Long> {
+
+    Usuario findByMatricula(String matricula);
+
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT u FROM Usuario u WHERE u.matricula = :matricula")
+    Usuario buscarParaInscricao(
+            @Param("matricula") String matricula);
+
 }

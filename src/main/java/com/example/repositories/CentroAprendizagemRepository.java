@@ -1,6 +1,15 @@
 package com.example.repositories;
 
 import java.time.DayOfWeek;
+
+import java.util.Optional;
+
+import org.springframework.data.jpa.repository.Lock;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+
+import jakarta.persistence.LockModeType;
+
 import java.time.LocalTime;
 import java.util.List;
 
@@ -78,4 +87,10 @@ public interface CentroAprendizagemRepository
             LocalTime horaFim,
             LocalTime horaInicio,
             Long id);
+ // Buscar CA com bloqueio durante a inscricao
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT ca FROM CentroAprendizagem ca WHERE ca.id = :id")
+    Optional<CentroAprendizagem> buscarParaInscricao(
+            @Param("id") Long id);
 }

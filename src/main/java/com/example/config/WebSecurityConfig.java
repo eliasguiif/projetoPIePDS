@@ -1,6 +1,7 @@
 package com.example.config;
 
 import org.springframework.context.annotation.Bean;
+import org.springframework.security.web.authentication.LoginUrlAuthenticationEntryPoint;
 
 import org.springframework.beans.factory.annotation.Autowired;
 
@@ -54,12 +55,18 @@ public class WebSecurityConfig {
         		        "/login-admin",
         		        "/oauth2/**",
         		        "/login/oauth2/**",
-        		        "/favicon.ico"
+        		        "/favicon.ico",
+        		        "/error"
         		).permitAll()
         		
                 .requestMatchers("/usuarios/**", "/administrativo/**").hasRole("ADMIN")
                 .anyRequest().authenticated()
         )
+        .exceptionHandling(exception -> exception
+        	    .authenticationEntryPoint(
+        	        new LoginUrlAuthenticationEntryPoint("/login")
+        	    )
+        	)
         .formLogin(formLogin -> formLogin
                 .loginPage("/login-admin")
                 .loginProcessingUrl("/login-admin")
