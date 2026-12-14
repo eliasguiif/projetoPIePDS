@@ -1,6 +1,7 @@
 package com.example.services;
 
 import java.util.List;
+import java.util.ArrayList;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -108,7 +109,7 @@ public class SuapUsuarioService {
         usuario.setNome(nome);
         usuario.setEmail(email);
         usuario.setSenha(null);
-        usuario.setPapeis(List.of(papel));
+        usuario.setPapeis(new ArrayList<>(List.of(papel)));
 
         return usuarioRepository.save(usuario);
     }

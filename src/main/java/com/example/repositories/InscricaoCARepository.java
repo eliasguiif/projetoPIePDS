@@ -1,6 +1,8 @@
 package com.example.repositories;
 
 import java.time.LocalDate;
+import java.util.List;
+import java.util.Optional;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 
@@ -16,5 +18,30 @@ public interface InscricaoCARepository
             StatusInscricao status);
 
     boolean existsByCaId(Long caId);
+
+
+    // Buscar uma inscricao especifica
+
+    Optional<InscricaoCA> findByCaIdAndAlunoIdAndDataAtendimento(
+            Long caId,
+            Long alunoId,
+            LocalDate dataAtendimento);
+
+
+    // Verificar se o aluno ja esta inscrito
+
+    boolean existsByCaIdAndAlunoIdAndDataAtendimentoAndStatus(
+            Long caId,
+            Long alunoId,
+            LocalDate dataAtendimento,
+            StatusInscricao status);
+
+
+    // Buscar inscricoes do aluno em uma determinada data
+
+    List<InscricaoCA> findByAlunoIdAndDataAtendimentoAndStatus(
+            Long alunoId,
+            LocalDate dataAtendimento,
+            StatusInscricao status);
 
 }

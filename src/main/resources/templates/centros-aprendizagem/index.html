@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="pt-BR"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity6">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Centros de Aprendizagem</title>
+
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/materialize/1.0.0/css/materialize.min.css">
+
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons"
+          rel="stylesheet">
+
+    <style>
+
+        .info-ca {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin: 12px 0;
+        }
+
+        .info-ca i {
+            font-size: 20px;
+        }
+
+        .card-ca {
+            min-height: 350px;
+        }
+
+        .status-ca {
+            font-size: 12px;
+            padding: 5px 12px;
+            border-radius: 15px;
+            display: inline-block;
+        }
+
+        .titulo-secao {
+            margin-top: 30px;
+            margin-bottom: 20px;
+        }
+
+        .informacoes-inscricao {
+            background-color: #f5f5f5;
+            padding: 15px;
+            border-radius: 6px;
+            margin-top: 15px;
+        }
+
+        .botao-inscricao {
+            width: 100%;
+        }
+        .card-filtros {
+    border-radius: 8px;
+    margin-top: 25px;
+}
+
+.titulo-filtros {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 18px;
+    font-weight: 500;
+    margin-bottom: 20px;
+}
+
+.botoes-filtros {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.cabecalho-resultados {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 30px;
+    margin-bottom: 20px;
+}
+
+.cabecalho-resultados h5 {
+    margin: 0;
+}
+
+    </style>
+
+</head>
+
+<body>
+
+    <!-- Cabecalho e menu -->
+
+    <div th:replace="~{fragments/commons :: cabecalho}"></div>
+
+    <div th:replace="~{fragments/commons :: menu}"></div>
+
+
+    <main class="container">
+
+        <h4>Centros de Aprendizagem</h4>
+
+        <p class="grey-text text-darken-1">
+            Consulte os Centros de Aprendizagem disponíveis
+            e encontre o atendimento adequado para você.
+        </p>
+
+
+        <!-- Mensagens de sucesso e erro -->
+
+        <div th:if="${mensagem}"
+             class="card-panel green lighten-4 green-text text-darken-4">
+
+            <span th:text="${mensagem}"></span>
+
+        </div>
+
+        <div th:if="${erro}"
+             class="card-panel red lighten-4 red-text text-darken-4">
+
+            <span th:text="${erro}"></span>
+
+        </div>
+
+
+        <!-- Informacoes sobre inscricoes -->
+
+        <div class="card-panel blue lighten-5 blue-text text-darken-4">
+
+            <div class="info-ca">
+
+                <i class="material-icons">info</i>
+
+                <strong>Prazo de inscrição</strong>
+
+            </div>
+
+            <p>
+                As inscrições podem ser realizadas até as 17h
+                do dia anterior ao atendimento, conforme
+                a disponibilidade de vagas.
+            </p>
+
+        </div>
+
+<!-- Filtros de pesquisa -->
+
+<div class="card card-filtros">
+
+    <div class="card-content">
+
+        <div class="titulo-filtros blue-text text-darken-2">
+
+            <i class="material-icons">filter_list</i>
+
+            <span>Filtrar atendimentos</span>
+
+        </div>
+
+
+        <form th:action="@{/centros-aprendizagem}"
+              method="get">
+
+            <div class="row">
+
+
+                <!-- Filtro por disciplina -->
+
+                <div class="input-field col s12 m4">
+
+                    <select name="disciplinaId"
+                            id="filtroDisciplina">
+
+                        <option value="">
+                            Todas as disciplinas
+                        </option>
+
+                        <option th:each="disciplina : ${disciplinas}"
+
+                                th:value="${disciplina.id}"
+
+                                th:text="${disciplina.nome}"
+
+                                th:selected="${disciplina.id == disciplinaSelecionada}">
+
+                        </option>
+
+                    </select>
+
+                    <label for="filtroDisciplina">
+                        Disciplina
+                    </label>
+
+                </div>
+
+
+                <!-- Filtro por responsavel -->
+
+                <div class="input-field col s12 m4">
+
+                    <select name="responsavelId"
+                            id="filtroResponsavel">
+
+                        <option value="">
+                            Todos os responsáveis
+                        </option>
+
+                        <option th:each="responsavel : ${responsaveis}"
+
+                                th:value="${responsavel.id}"
+
+                                th:text="${responsavel.nome}"
+
+                                th:selected="${responsavel.id == responsavelSelecionado}">
+
+                        </option>
+
+                    </select>
+
+                    <label for="filtroResponsavel">
+                        Responsável
+                    </label>
+
+                </div>
+
+
+                <!-- Filtro por dia da semana -->
+
+                <div class="input-field col s12 m4">
+
+                    <select name="diaSemana"
+                            id="filtroDia">
+
+                        <option value="">
+                            Todos os dias
+                        </option>
+
+                        <option value="MONDAY"
+                                th:selected="${diaSelecionado != null
+                                    and diaSelecionado.name() == 'MONDAY'}">
+                            Segunda-feira
+                        </option>
+
+                        <option value="TUESDAY"
+                                th:selected="${diaSelecionado != null
+                                    and diaSelecionado.name() == 'TUESDAY'}">
+                            Terça-feira
+                        </option>
+
+                        <option value="WEDNESDAY"
+                                th:selected="${diaSelecionado != null
+                                    and diaSelecionado.name() == 'WEDNESDAY'}">
+                            Quarta-feira
+                        </option>
+
+                        <option value="THURSDAY"
+                                th:selected="${diaSelecionado != null
+                                    and diaSelecionado.name() == 'THURSDAY'}">
+                            Quinta-feira
+                        </option>
+
+                        <option value="FRIDAY"
+                                th:selected="${diaSelecionado != null
+                                    and diaSelecionado.name() == 'FRIDAY'}">
+                            Sexta-feira
+                        </option>
+
+                        <option value="SATURDAY"
+                                th:selected="${diaSelecionado != null
+                                    and diaSelecionado.name() == 'SATURDAY'}">
+                            Sábado
+                        </option>
+
+                        <option value="SUNDAY"
+                                th:selected="${diaSelecionado != null
+                                    and diaSelecionado.name() == 'SUNDAY'}">
+                            Domingo
+                        </option>
+
+                    </select>
+
+                    <label for="filtroDia">
+                        Dia da semana
+                    </label>
+
+                </div>
+
+            </div>
+
+
+            <!-- Botoes -->
+
+            <div class="botoes-filtros">
+
+                <button type="submit"
+                        class="btn blue darken-2 waves-effect waves-light">
+
+                    <i class="material-icons left">search</i>
+
+                    Pesquisar
+
+                </button>
+
+
+                <a th:href="@{/centros-aprendizagem}"
+                   class="btn grey lighten-2 grey-text text-darken-3 waves-effect">
+
+                    <i class="material-icons left">clear</i>
+
+                    Limpar filtros
+
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+        <!-- Listagem -->
+
+        <div class="cabecalho-resultados">
+
+    <h5>CAs disponíveis</h5>
+
+    <span class="grey-text text-darken-1"
+          th:text="${#lists.size(cas) + ' resultado(s) encontrado(s)'}">
+    </span>
+
+</div>
+
+
+       <!-- Nenhum CA encontrado -->
+
+<div th:if="${#lists.isEmpty(cas)}"
+     class="card-panel center grey lighten-4">
+
+    <i class="material-icons medium grey-text">
+        search
+    </i>
+
+    <h6>Nenhum CA encontrado</h6>
+
+    <p class="grey-text text-darken-1">
+
+        Não existem Centros de Aprendizagem
+        correspondentes à pesquisa.
+
+    </p>
+
+    <a th:href="@{/centros-aprendizagem}"
+       class="btn blue darken-2"
+       style="margin-top: 15px;">
+
+        Limpar filtros
+
+    </a>
+
+</div>
+
+
+        <!-- Cards dos CAs -->
+
+        <div class="row">
+
+            <div class="col s12 m6"
+                 th:each="ca : ${cas}">
+
+                <div class="card card-ca">
+
+                    <div class="card-content">
+
+
+                        <!-- Disciplina -->
+
+                        <span class="card-title blue-text text-darken-2"
+                              th:text="${ca.disciplina.nome}">
+                        </span>
+
+
+                        <!-- Inscricoes abertas -->
+
+                        <span th:if="${inscricoesAbertas[ca.id]
+                                       and vagasPorCA[ca.id] > 0}"
+                              class="status-ca green lighten-4 green-text text-darken-4">
+
+                            Inscrições abertas
+
+                        </span>
+
+
+                        <!-- CA lotado -->
+
+                        <span th:if="${inscricoesAbertas[ca.id]
+                                       and vagasPorCA[ca.id] == 0}"
+                              class="status-ca orange lighten-4 orange-text text-darken-4">
+
+                            Lotado
+
+                        </span>
+
+
+                        <!-- Inscricoes encerradas -->
+
+                        <span th:unless="${inscricoesAbertas[ca.id]}"
+                              class="status-ca red lighten-4 red-text text-darken-4">
+
+                            Inscrições encerradas
+
+                        </span>
+
+<!-- Identificacao de inscricao confirmada -->
+
+<div th:if="${usuarioInscrito[ca.id]}"
+     class="green lighten-5 green-text text-darken-3"
+     style="padding: 10px;
+            border-radius: 6px;
+            margin-top: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;">
+
+    <i class="material-icons">
+        check_circle
+    </i>
+
+    <strong>Você está inscrito neste atendimento</strong>
+
+</div>
+                        <!-- Responsavel -->
+
+                        <div class="info-ca">
+
+                            <i class="material-icons blue-text">
+                                person
+                            </i>
+
+                            <span th:text="${ca.responsavel.nome}">
+                            </span>
+
+                        </div>
+
+
+                        <!-- Dia da semana -->
+
+                        <div class="info-ca">
+
+                            <i class="material-icons blue-text">
+                                event
+                            </i>
+
+                            <span th:switch="${ca.diaSemana.name()}">
+
+                                <span th:case="'MONDAY'">
+                                    Segunda-feira
+                                </span>
+
+                                <span th:case="'TUESDAY'">
+                                    Terça-feira
+                                </span>
+
+                                <span th:case="'WEDNESDAY'">
+                                    Quarta-feira
+                                </span>
+
+                                <span th:case="'THURSDAY'">
+                                    Quinta-feira
+                                </span>
+
+                                <span th:case="'FRIDAY'">
+                                    Sexta-feira
+                                </span>
+
+                                <span th:case="'SATURDAY'">
+                                    Sábado
+                                </span>
+
+                                <span th:case="'SUNDAY'">
+                                    Domingo
+                                </span>
+
+                            </span>
+
+                        </div>
+
+
+                        <!-- Horario -->
+
+                        <div class="info-ca">
+
+                            <i class="material-icons blue-text">
+                                access_time
+                            </i>
+
+                            <span th:text="${#temporals.format(ca.horaInicio, 'HH:mm')
+                                            + ' às '
+                                            + #temporals.format(ca.horaFim, 'HH:mm')}">
+                            </span>
+
+                        </div>
+
+
+                        <!-- Sala -->
+
+                        <div class="info-ca">
+
+                            <i class="material-icons blue-text">
+                                location_on
+                            </i>
+
+                            <span th:text="${ca.sala.nome}">
+                            </span>
+
+                        </div>
+
+
+                        <!-- Informacoes da inscricao -->
+
+                        <div class="informacoes-inscricao">
+
+
+                            <!-- Proximo atendimento -->
+
+                            <div class="info-ca">
+
+                                <i class="material-icons blue-text">
+                                    calendar_today
+                                </i>
+
+                                <span th:text="${'Atendimento: '
+                                      + #temporals.format(proximasDatas[ca.id], 'dd/MM/yyyy')}">
+                                </span>
+
+                            </div>
+
+
+                            <!-- Alunos inscritos -->
+
+                            <div class="info-ca">
+
+                                <i class="material-icons blue-text">
+                                    people
+                                </i>
+
+                                <span th:text="${'Alunos inscritos: '
+                                      + inscritosPorCA[ca.id]
+                                      + '/' + ca.limiteAlunos}">
+                                </span>
+
+                            </div>
+
+
+                            <!-- Vagas disponiveis -->
+
+                            <div class="info-ca">
+
+                                <i class="material-icons blue-text">
+                                    event_seat
+                                </i>
+
+                                <strong th:class="${vagasPorCA[ca.id] > 0
+                                                  ? 'green-text text-darken-2'
+                                                  : 'red-text text-darken-2'}"
+
+                                        th:text="${vagasPorCA[ca.id]
+                                                  + ' vaga(s) disponível(is)'}">
+                                </strong>
+
+                            </div>
+
+
+                            <!-- Prazo de inscricao -->
+
+                            <p class="grey-text text-darken-1"
+
+                               th:text="${'Prazo: '
+                                     + #temporals.format(prazosInscricao[ca.id], 'dd/MM/yyyy')
+                                     + ' às 17h'}">
+
+                            </p>
+
+                        </div>
+
+                    </div>
+
+
+                 <!-- Botoes de inscricao -->
+
+<div class="card-action"
+     sec:authorize="hasAnyRole('ALUNO', 'ADMIN')">
+
+
+    <!-- Aluno ainda nao inscrito e com vagas -->
+
+    <form th:if="${!usuarioInscrito[ca.id]
+                   and inscricoesAbertas[ca.id]
+                   and vagasPorCA[ca.id] > 0}"
+
+          th:action="@{/centros-aprendizagem/{id}/inscrever(id=${ca.id})}"
+
+          method="post">
+
+        <input type="hidden"
+               name="dataAtendimento"
+               th:value="${proximasDatas[ca.id]}">
+
+        <button type="submit"
+                class="btn blue darken-2 waves-effect
+                       waves-light botao-inscricao">
+
+            <i class="material-icons left">
+                how_to_reg
+            </i>
+
+            Inscrever-se
+
+        </button>
+
+    </form>
+
+
+    <!-- Aluno inscrito e cancelamento permitido -->
+
+    <form th:if="${usuarioInscrito[ca.id]
+                   and inscricoesAbertas[ca.id]}"
+
+          th:action="@{/centros-aprendizagem/{id}/cancelar-inscricao(id=${ca.id})}"
+
+          method="post"
+
+          onsubmit="return confirm('Deseja cancelar sua inscrição?');">
+
+        <input type="hidden"
+               name="dataAtendimento"
+               th:value="${proximasDatas[ca.id]}">
+
+        <button type="submit"
+                class="btn red darken-2 waves-effect
+                       waves-light botao-inscricao">
+
+            <i class="material-icons left">
+                cancel
+            </i>
+
+            Cancelar inscrição
+
+        </button>
+
+    </form>
+
+
+    <!-- CA lotado -->
+
+    <button th:if="${!usuarioInscrito[ca.id]
+                     and inscricoesAbertas[ca.id]
+                     and vagasPorCA[ca.id] == 0}"
+
+            class="btn botao-inscricao"
+            type="button"
+            disabled>
+
+        Lotado
+
+    </button>
+
+
+    <!-- Prazo encerrado e aluno nao inscrito -->
+
+    <button th:if="${!usuarioInscrito[ca.id]
+                     and !inscricoesAbertas[ca.id]}"
+
+            class="btn botao-inscricao"
+            type="button"
+            disabled>
+
+        Inscrições encerradas
+
+    </button>
+
+
+    <!-- Aluno inscrito e prazo encerrado -->
+
+    <button th:if="${usuarioInscrito[ca.id]
+                     and !inscricoesAbertas[ca.id]}"
+
+            class="btn botao-inscricao"
+            type="button"
+            disabled>
+
+        Inscrição confirmada
+
+    </button>
+
+</div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </main>
+
+
+    <!-- Rodape -->
+
+    <div th:replace="~{fragments/commons :: rodape}"></div>
+
+
+    <!-- Materialize JavaScript -->
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/materialize/1.0.0/js/materialize.min.js">
+    </script>
+<script>
+
+    document.addEventListener('DOMContentLoaded', function() {
+
+        const selects = document.querySelectorAll('select');
+
+        M.FormSelect.init(selects);
+
+    });
+
+</script>
+</body>
+
+</html>
