@@ -1,12 +1,9 @@
 <!DOCTYPE html>
-
 <html lang="pt-BR"
       xmlns:th="http://www.thymeleaf.org">
 
 <head>
-
     <meta charset="UTF-8">
-
     <meta name="viewport"
           content="width=device-width, initial-scale=1.0">
 
@@ -15,12 +12,11 @@
     <link rel="stylesheet"
           href="https://cdnjs.cloudflare.com/ajax/libs/materialize/1.0.0/css/materialize.min.css">
 
-    <link href="https://fonts.googleapis.com/icon?family=Material+Icons"
-          rel="stylesheet">
-
+    <link rel="stylesheet"
+          href="https://fonts.googleapis.com/icon?family=Material+Icons">
 
     <style>
-
+        /* Informações do atendimento */
         .card-aprovacao {
             border-radius: 8px;
             padding: 30px;
@@ -41,6 +37,7 @@
             overflow-wrap: anywhere;
         }
 
+        /* Botões do formulário */
         .botoes-formulario {
             display: flex;
             justify-content: space-between;
@@ -52,45 +49,27 @@
         main {
             padding-bottom: 40px;
         }
-
     </style>
-
 </head>
-
 
 <body>
 
-
-    <!-- Cabecalho -->
-
+    <!-- Cabeçalho e menu -->
     <div th:replace="~{fragments/commons :: cabecalho}"></div>
-
-
-    <!-- Menu -->
-
     <div th:replace="~{fragments/commons :: menu}"></div>
-
 
     <main class="container">
 
-
         <h4 class="blue-text text-darken-2">
-
             Aceitar solicitação
-
         </h4>
 
-
         <p class="grey-text text-darken-1">
-
             Confira as informações do atendimento
             e selecione uma sala disponível.
-
         </p>
 
-
         <!-- Mensagem de erro -->
-
         <div th:if="${erro}"
              class="card-panel red lighten-4 red-text text-darken-4">
 
@@ -98,71 +77,46 @@
 
         </div>
 
-
         <div class="card-panel card-aprovacao">
 
-
             <!-- Disciplina -->
-
             <h5 class="blue-text text-darken-2"
                 th:text="${solicitacao.disciplina.nome}">
-
             </h5>
 
-
-            <!-- Aluno -->
-
+            <!-- Dados do aluno -->
             <div class="info-ca">
 
-                <i class="material-icons blue-text">
-                    person
-                </i>
+                <i class="material-icons blue-text">person</i>
 
-                <span th:text="${'Aluno: ' +
-                        solicitacao.aluno.nome}">
+                <span th:text="${'Aluno: ' + solicitacao.aluno.nome}">
                 </span>
 
             </div>
 
-
-            <!-- Matricula -->
-
             <div class="info-ca">
 
-                <i class="material-icons blue-text">
-                    badge
-                </i>
+                <i class="material-icons blue-text">badge</i>
 
-                <span th:text="${'Matrícula: ' +
-                        solicitacao.aluno.matricula}">
+                <span th:text="${'Matrícula: ' + solicitacao.aluno.matricula}">
                 </span>
 
             </div>
 
-
-            <!-- Data -->
-
+            <!-- Data e horário -->
             <div class="info-ca">
 
-                <i class="material-icons blue-text">
-                    calendar_today
-                </i>
+                <i class="material-icons blue-text">calendar_today</i>
 
                 <span th:text="${#temporals.format(
-                        solicitacao.dataAtendimento,
-                        'dd/MM/yyyy')}">
+                        solicitacao.dataAtendimento, 'dd/MM/yyyy')}">
                 </span>
 
             </div>
 
-
-            <!-- Horario -->
-
             <div class="info-ca">
 
-                <i class="material-icons blue-text">
-                    access_time
-                </i>
+                <i class="material-icons blue-text">access_time</i>
 
                 <span th:text="${#temporals.format(
                         solicitacao.horaInicio, 'HH:mm')
@@ -173,21 +127,16 @@
 
             </div>
 
-
-            <!-- Assunto -->
-
+            <!-- Assunto do atendimento -->
             <strong>Assunto do atendimento:</strong>
 
             <div class="assunto-solicitacao grey lighten-4"
                  th:text="${solicitacao.assunto}">
             </div>
 
-
             <div class="divider"></div>
 
-
-            <!-- Nenhuma sala disponivel -->
-
+            <!-- Aviso de indisponibilidade de salas -->
             <div th:if="${#lists.isEmpty(salas)}"
                  class="card-panel orange lighten-4
                         orange-text text-darken-4">
@@ -195,86 +144,54 @@
                 <strong>Nenhuma sala disponível.</strong>
 
                 <p>
-
                     Não existem salas disponíveis
                     para a data e o horário solicitados.
-
                 </p>
 
             </div>
 
-
-            <!-- Formulario -->
-
+            <!-- Formulário de confirmação -->
             <form th:action="@{/solicitacoes/{id}/aceitar(id=${solicitacao.id})}"
-
                   method="post"
-
                   onsubmit="return confirm('Deseja confirmar este atendimento?');">
 
-
-                <!-- Selecao da sala -->
-
+                <!-- Seleção da sala -->
                 <div class="row"
                      th:unless="${#lists.isEmpty(salas)}">
 
-
                     <div class="input-field col s12">
 
-                        <i class="material-icons prefix">
-                            place
-                        </i>
-
+                        <i class="material-icons prefix">place</i>
 
                         <select name="salaId"
                                 id="salaId"
                                 required>
 
-
-                            <option value=""
-                                    disabled
-                                    selected>
-
+                            <option value="" disabled selected>
                                 Selecione uma sala
-
                             </option>
-
 
                             <option th:each="sala : ${salas}"
-
                                     th:value="${sala.id}"
-
                                     th:text="${sala.nome}">
-
                             </option>
-
 
                         </select>
 
-
                         <label for="salaId">
-
                             Sala do atendimento
-
                         </label>
 
-
                         <span class="helper-text">
-
                             Somente salas disponíveis
                             são apresentadas.
-
                         </span>
-
 
                     </div>
 
-
                 </div>
 
-
-                <!-- Aviso -->
-
+                <!-- Orientação sobre a confirmação -->
                 <div class="card-panel blue lighten-5
                             blue-text text-darken-3">
 
@@ -284,74 +201,46 @@
 
                 </div>
 
-
-                <!-- Botoes -->
-
+                <!-- Botões do formulário -->
                 <div class="botoes-formulario">
-
 
                     <a th:href="@{/solicitacoes}"
                        class="btn grey darken-1 waves-effect waves-light">
 
-                        <i class="material-icons left">
-                            arrow_back
-                        </i>
-
+                        <i class="material-icons left">arrow_back</i>
                         Voltar
 
                     </a>
 
-
                     <button type="submit"
-
                             class="btn green darken-2 waves-effect waves-light"
-
                             th:disabled="${#lists.isEmpty(salas)}">
 
-                        <i class="material-icons left">
-                            check
-                        </i>
-
+                        <i class="material-icons left">check</i>
                         Confirmar atendimento
 
                     </button>
 
-
                 </div>
-
 
             </form>
 
-
         </div>
-
 
     </main>
 
-
-    <!-- Rodape -->
-
+    <!-- Rodapé -->
     <div th:replace="~{fragments/commons :: rodape}"></div>
 
-
-    <!-- Materialize JS -->
-
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/materialize/1.0.0/js/materialize.min.js">
-    </script>
-
+    <!-- JavaScript do Materialize -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/materialize/1.0.0/js/materialize.min.js"></script>
 
     <script>
-
+        // Inicializar o seletor de salas
         document.addEventListener('DOMContentLoaded', function () {
-
-            M.FormSelect.init(
-                document.querySelectorAll('select')
-            );
-
+            M.FormSelect.init(document.querySelectorAll('select'));
         });
-
     </script>
-
 
 </body>
 
