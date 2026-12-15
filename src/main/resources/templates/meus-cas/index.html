@@ -519,7 +519,105 @@
 
                     </div>
 
+<!-- Cancelamento de ocorrencia -->
 
+<div th:if="${ca.ativo}"
+     style="padding: 16px 24px;
+            border-top: 1px solid #eeeeee;">
+
+    <h6 class="red-text text-darken-2"
+        style="font-weight: 600;">
+
+        <i class="material-icons left">
+            event_busy
+        </i>
+
+        Cancelar ocorrência
+
+    </h6>
+
+
+    <p class="grey-text text-darken-2"
+       style="margin-bottom: 15px;">
+
+        Cancele um atendimento específico sem
+        desativar este CA semanal.
+
+    </p>
+
+
+    <!-- Aviso de ocorrencia cancelada -->
+
+    <div th:if="${ocorrenciasCanceladas[ca.id]}"
+         class="red lighten-5 red-text text-darken-2"
+         style="padding: 12px;
+                border-radius: 6px;
+                margin-bottom: 15px;">
+
+        <strong>Próxima ocorrência cancelada:</strong>
+
+        <span th:text="${#temporals.format(
+                proximasDatas[ca.id], 'dd/MM/yyyy')}">
+        </span>
+
+    </div>
+
+
+    <!-- Formulario -->
+
+    <form th:action="@{/meus-cas/{id}/cancelar-ocorrencia(id=${ca.id})}"
+          method="post"
+          onsubmit="return confirm('Deseja realmente cancelar esta ocorrência? Todas as inscrições confirmadas para esta data serão canceladas.');">
+
+
+        <!-- Data do atendimento -->
+
+        <label th:for="${'dataCancelamento-' + ca.id}">
+
+            Data da ocorrência
+
+        </label>
+
+        <input type="date"
+               th:id="${'dataCancelamento-' + ca.id}"
+               name="dataAtendimento"
+               th:min="${dataMinimaCancelamento}"
+               th:value="${proximasDatas[ca.id] != null
+                   and !proximasDatas[ca.id].isBefore(dataMinimaCancelamento)
+                   and !ocorrenciasCanceladas[ca.id]
+                   ? proximasDatas[ca.id] : ''}"
+               required>
+
+
+        <!-- Informacao sobre o prazo -->
+
+        <p class="grey-text text-darken-1"
+           style="font-size: 0.85rem;
+                  margin-bottom: 15px;">
+
+            O cancelamento deve ser realizado até
+            as 17h do dia anterior ao atendimento.
+
+        </p>
+
+
+        <!-- Botao cancelar -->
+
+        <button type="submit"
+                class="btn red darken-2 waves-effect waves-light"
+                style="width: 100%;">
+
+            <i class="material-icons left">
+                event_busy
+            </i>
+
+            Cancelar ocorrência
+
+        </button>
+
+    </form>
+
+</div>
                     <!-- Botoes de gerenciamento -->
 
                     <div class="card-action"

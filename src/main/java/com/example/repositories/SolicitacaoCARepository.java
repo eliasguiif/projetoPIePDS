@@ -92,5 +92,29 @@ public interface SolicitacaoCARepository
     @Query("SELECT s FROM SolicitacaoCA s WHERE s.id = :id")
     Optional<SolicitacaoCA> buscarParaAlteracao(
             @Param("id") Long id);
+ // Buscar atendimentos futuros de uma sala
 
+    List<SolicitacaoCA>
+        findBySalaIdAndStatusAndDataAtendimentoGreaterThanEqual(
+                Long salaId,
+                StatusSolicitacao status,
+                LocalDate dataAtendimento);
+
+ // Verificar vinculos com salas e disciplinas
+
+    
+    // Buscar atendimentos futuros de um responsavel
+
+    List<SolicitacaoCA>
+        findByResponsavelIdAndStatusAndDataAtendimentoGreaterThanEqual(
+                Long responsavelId,
+                StatusSolicitacao status,
+                LocalDate dataAtendimento);
+ // Buscar atendimentos futuros de uma disciplina
+
+    List<SolicitacaoCA>
+        findByDisciplinaIdAndStatusAndDataAtendimentoGreaterThanEqual(
+                Long disciplinaId,
+                StatusSolicitacao status,
+                LocalDate dataAtendimento);
 }

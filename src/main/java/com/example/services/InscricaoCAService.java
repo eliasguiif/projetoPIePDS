@@ -5,12 +5,13 @@ import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.time.temporal.TemporalAdjusters;
 import java.util.List;
-
+import com.example.models.StatusSolicitacao;
+import com.example.repositories.SolicitacaoCARepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.annotation.Isolation;
-
+import com.example.repositories.CancelamentoCARepository;
 import com.example.models.CentroAprendizagem;
 import com.example.models.InscricaoCA;
 import com.example.models.StatusInscricao;
@@ -32,10 +33,17 @@ public class InscricaoCAService {
     @Autowired
     private UsuarioRepository usuarioRepository;
 
+    @Autowired
+    private SolicitacaoCARepository solicitacaoCARepository;
 
+    @Autowired
+    private CancelamentoCARepository cancelamentoCARepository;
+    
     // Calcular o proximo atendimento
 
-    private LocalDate calcularProximaData(
+ // Calcular o proximo atendimento nao cancelado
+
+    public LocalDate calcularProximaData(
             CentroAprendizagem ca,
             LocalDateTime agora) {
 
@@ -44,6 +52,9 @@ public class InscricaoCAService {
         LocalDate proximaData = hoje.with(
                 TemporalAdjusters.nextOrSame(ca.getDiaSemana()));
 
+
+        // Verificar se o atendimento de hoje ja terminou
+
         if (proximaData.equals(hoje)
                 && !agora.toLocalTime().isBefore(ca.getHoraFim())) {
 
@@ -51,7 +62,20 @@ public class InscricaoCAService {
 
         }
 
+
+        // Ignorar ocorrencias canceladas
+
+        while (cancelamentoCARepository
+                .existsByCaIdAndDataAtendimento(
+                        ca.getId(),
+                        proximaData)) {
+
+            proximaData = proximaData.plusWeeks(1);
+
+        }
+
         return proximaData;
+
     }
 
 
@@ -103,6 +127,19 @@ public class InscricaoCAService {
                 ZoneId.of("America/Fortaleza"));
 
 
+     // Impedir inscricao em ocorrencia cancelada
+
+        if (cancelamentoCARepository
+                .existsByCaIdAndDataAtendimento(
+                        caId,
+                        dataAtendimento)) {
+
+            throw new IllegalArgumentException(
+                    "Este atendimento foi cancelado pelo responsável. "
+                    + "Atualize a página para consultar a próxima ocorrência.");
+
+        }
+        
         // Verificar data do atendimento
 
         LocalDate proximaData = calcularProximaData(ca, agora);
@@ -197,7 +234,30 @@ public class InscricaoCAService {
 
         }
 
+     // Verificar conflitos com solicitacoes aceitas
 
+        boolean conflitoSolicitacao =
+                solicitacaoCARepository
+                .existsByAlunoIdAndDataAtendimentoAndStatusAndHoraInicioLessThanAndHoraFimGreaterThan(
+
+                        aluno.getId(),
+
+                        proximaData,
+
+                        StatusSolicitacao.ACEITA,
+
+                        ca.getHoraFim(),
+
+                        ca.getHoraInicio());
+
+
+        if (conflitoSolicitacao) {
+
+            throw new IllegalArgumentException(
+                    "Você já possui um atendimento solicitado "
+                    + "e confirmado nesse horário.");
+
+        }
         // Criar inscricao ou recuperar uma cancelada
 
         if (inscricao == null) {

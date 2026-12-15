@@ -1,6 +1,14 @@
 package com.example.controllers;
 
 import com.example.repositories.CentroAprendizagemRepository;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.util.List;
+
+import com.example.models.SolicitacaoCA;
+import com.example.models.StatusSolicitacao;
+import com.example.repositories.SolicitacaoCARepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -32,6 +40,9 @@ public class AdministracaoController {
 
 	@Autowired
 	private CentroAprendizagemRepository centroAprendizagemRepository;
+	
+	@Autowired
+	private SolicitacaoCARepository solicitacaoCARepository;
 	
     @Autowired
     private DisciplinaRepository disciplinaRepository;
@@ -103,7 +114,32 @@ public class AdministracaoController {
 
             return "redirect:/administrativo";
         }
+     // Verificar se a disciplina pode ser desativada
 
+        if (!ativo) {
+
+            LocalDate hoje = LocalDate.now(
+                    ZoneId.of("America/Fortaleza"));
+
+            List<SolicitacaoCA> solicitacoes =
+                    solicitacaoCARepository
+                    .findByDisciplinaIdAndStatusAndDataAtendimentoGreaterThanEqual(
+                            id,
+                            StatusSolicitacao.ACEITA,
+                            hoje);
+
+            if (possuiAtendimentosFuturos(solicitacoes)) {
+
+                redirectAttributes.addFlashAttribute(
+                        "erro",
+                        "Esta disciplina possui atendimentos confirmados "
+                        + "que ainda não foram encerrados.");
+
+                return "redirect:/administrativo";
+
+            }
+
+        }
         disciplina.setAtivo(ativo);
 
         disciplinaRepository.save(disciplina);
@@ -160,7 +196,32 @@ public class AdministracaoController {
 
             return "redirect:/administrativo";
         }
+     // Verificar se a sala pode ser desativada
 
+        if (!ativo) {
+
+            LocalDate hoje = LocalDate.now(
+                    ZoneId.of("America/Fortaleza"));
+
+            List<SolicitacaoCA> solicitacoes =
+                    solicitacaoCARepository
+                    .findBySalaIdAndStatusAndDataAtendimentoGreaterThanEqual(
+                            id,
+                            StatusSolicitacao.ACEITA,
+                            hoje);
+
+            if (possuiAtendimentosFuturos(solicitacoes)) {
+
+                redirectAttributes.addFlashAttribute(
+                        "erro",
+                        "Esta sala possui atendimentos confirmados "
+                        + "que ainda não foram encerrados.");
+
+                return "redirect:/administrativo";
+
+            }
+
+        }
         sala.setAtivo(ativo);
 
         salaRepository.save(sala);
@@ -284,7 +345,85 @@ public class AdministracaoController {
 
             return "redirect:/administrativo/salas/" + id + "/horarios";
         }
+     // Verificar atendimentos confirmados
 
+        LocalDateTime agora = LocalDateTime.now(
+                ZoneId.of("America/Fortaleza"));
+
+        List<SolicitacaoCA> solicitacoes =
+                solicitacaoCARepository
+                .findBySalaIdAndStatusAndDataAtendimentoGreaterThanEqual(
+                        id,
+                        StatusSolicitacao.ACEITA,
+                        agora.toLocalDate());
+
+
+        // Buscar horarios de disponibilidade
+
+        List<DisponibilidadeSala> outrosHorarios =
+                disponibilidadeSalaRepository
+                .findBySalaIdAndDiaSemana(
+                        id,
+                        horario.getDiaSemana());
+
+
+        // Verificar cada atendimento
+
+        for (SolicitacaoCA solicitacao : solicitacoes) {
+
+            // Ignorar atendimentos encerrados
+
+            if (!agora.isBefore(
+                    solicitacao.getDataAtendimento()
+                    .atTime(solicitacao.getHoraFim()))) {
+
+                continue;
+
+            }
+
+
+            // Ignorar outros dias da semana
+
+            if (solicitacao.getDataAtendimento()
+                    .getDayOfWeek() != horario.getDiaSemana()) {
+
+                continue;
+
+            }
+
+
+            // Verificar se existe outra disponibilidade
+
+            boolean possuiOutraDisponibilidade =
+                    outrosHorarios.stream()
+
+                    .filter(h -> !h.getId().equals(horarioId))
+
+                    .anyMatch(h ->
+
+                            !solicitacao.getHoraInicio()
+                                    .isBefore(h.getHoraInicio())
+
+                            &&
+
+                            !solicitacao.getHoraFim()
+                                    .isAfter(h.getHoraFim()));
+
+
+            if (!possuiOutraDisponibilidade) {
+
+                redirectAttributes.addFlashAttribute(
+                        "erro",
+                        "Este horário não pode ser removido, pois "
+                        + "existem atendimentos confirmados que "
+                        + "dependem dessa disponibilidade.");
+
+                return "redirect:/administrativo/salas/"
+                        + id + "/horarios";
+
+            }
+
+        }
         disponibilidadeSalaRepository.delete(horario);
 
         redirectAttributes.addFlashAttribute("mensagem",
@@ -316,7 +455,18 @@ public class AdministracaoController {
 
             return "redirect:/administrativo";
         }
+     // Verificar vinculos com solicitacoes
 
+        if (solicitacaoCARepository.existsByDisciplinaId(id)) {
+
+            redirectAttributes.addFlashAttribute(
+                    "erro",
+                    "Esta disciplina possui solicitações vinculadas "
+                    + "e não pode ser excluída.");
+
+            return "redirect:/administrativo";
+
+        }
         disciplinaRepository.delete(disciplina);
 
         redirectAttributes.addFlashAttribute("mensagem",
@@ -348,7 +498,18 @@ public class AdministracaoController {
 
             return "redirect:/administrativo";
         }
+     // Verificar vinculos com solicitacoes
 
+        if (solicitacaoCARepository.existsBySalaId(id)) {
+
+            redirectAttributes.addFlashAttribute(
+                    "erro",
+                    "Esta sala possui solicitações vinculadas "
+                    + "e não pode ser excluída.");
+
+            return "redirect:/administrativo";
+
+        }
         disponibilidadeSalaRepository.deleteBySalaId(id);
         disponibilidadeSalaRepository.flush();
 
@@ -358,5 +519,19 @@ public class AdministracaoController {
                 "Sala excluída com sucesso!");
 
         return "redirect:/administrativo";
+    }
+ // Verificar atendimentos ainda nao encerrados
+
+    private boolean possuiAtendimentosFuturos(
+            List<SolicitacaoCA> solicitacoes) {
+
+        LocalDateTime agora = LocalDateTime.now(
+                ZoneId.of("America/Fortaleza"));
+
+        return solicitacoes.stream()
+                .anyMatch(solicitacao -> agora.isBefore(
+                        solicitacao.getDataAtendimento()
+                        .atTime(solicitacao.getHoraFim())));
+
     }
 }
