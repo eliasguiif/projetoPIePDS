@@ -25,4 +25,7 @@ public interface CancelamentoCARepository
 
     // Verificar se o CA possui cancelamentos
     boolean existsByCaId(Long caId);
+    
+    // Excluir cancelamentos vinculados ao CA
+    void deleteByCaId(Long caId);
 }

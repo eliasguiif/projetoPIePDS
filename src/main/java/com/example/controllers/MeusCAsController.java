@@ -19,6 +19,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
+import org.springframework.transaction.annotation.Isolation;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -211,7 +213,6 @@ public class MeusCAsController {
                 .findById(salaId).orElse(null);
 
         try {
-
             validarDadosCA(
                     disciplina,
                     sala,
@@ -249,7 +250,6 @@ public class MeusCAsController {
                     "Centro de Aprendizagem cadastrado com sucesso!");
 
         } catch (IllegalArgumentException e) {
-
             redirectAttributes.addFlashAttribute(
                     "erro", e.getMessage());
         }
@@ -258,6 +258,7 @@ public class MeusCAsController {
     }
 
     // Excluir CA
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     @PostMapping("/{id}/excluir")
     public String excluirCA(
             @PathVariable Long id,
@@ -265,33 +266,37 @@ public class MeusCAsController {
             RedirectAttributes redirectAttributes) {
 
         try {
-
-            CentroAprendizagem ca = buscarCA(id);
+            CentroAprendizagem ca = centroAprendizagemRepository
+                    .buscarParaInscricao(id)
+                    .orElseThrow(() -> new IllegalArgumentException(
+                            "Centro de Aprendizagem não encontrado."));
 
             validarPermissao(ca, authentication);
 
-            // Preservar histórico de inscrições
-            if (inscricaoCARepository.existsByCaId(id)) {
+            // Impedir exclusão com inscrições ainda não encerradas
+            if (possuiInscricoesFuturas(ca)) {
                 throw new IllegalArgumentException(
-                        "Este CA possui inscrições vinculadas "
+                        "Este CA possui alunos inscritos "
                         + "e não pode ser excluído.");
             }
 
-            // Preservar histórico de cancelamentos
-            if (cancelamentoCARepository.existsByCaId(id)) {
-                throw new IllegalArgumentException(
-                        "Este CA possui histórico de cancelamentos "
-                        + "e não pode ser excluído.");
-            }
+            // Excluir inscrições vinculadas
+            inscricaoCARepository.deleteByCaId(id);
+            inscricaoCARepository.flush();
 
+            // Excluir cancelamentos vinculados
+            cancelamentoCARepository.deleteByCaId(id);
+            cancelamentoCARepository.flush();
+
+            // Excluir CA
             centroAprendizagemRepository.delete(ca);
+            centroAprendizagemRepository.flush();
 
             redirectAttributes.addFlashAttribute(
                     "mensagem",
                     "Centro de Aprendizagem excluído com sucesso!");
 
         } catch (IllegalArgumentException e) {
-
             redirectAttributes.addFlashAttribute(
                     "erro", e.getMessage());
         }
@@ -308,7 +313,6 @@ public class MeusCAsController {
             RedirectAttributes redirectAttributes) {
 
         try {
-
             CentroAprendizagem ca = buscarCA(id);
 
             validarPermissao(ca, authentication);
@@ -320,7 +324,6 @@ public class MeusCAsController {
             return "meus-cas/editar";
 
         } catch (IllegalArgumentException e) {
-
             return redirecionarErro(
                     redirectAttributes,
                     e.getMessage(),
@@ -352,13 +355,11 @@ public class MeusCAsController {
         CentroAprendizagem ca;
 
         try {
-
             ca = buscarCA(id);
 
             validarPermissao(ca, authentication);
 
         } catch (IllegalArgumentException e) {
-
             return redirecionarErro(
                     redirectAttributes,
                     e.getMessage(),
@@ -372,7 +373,6 @@ public class MeusCAsController {
                 .findById(salaId).orElse(null);
 
         try {
-
             validarDadosCA(
                     disciplina,
                     sala,
@@ -415,7 +415,6 @@ public class MeusCAsController {
             return PAGINA_CAS;
 
         } catch (IllegalArgumentException e) {
-
             return redirecionarErro(
                     redirectAttributes,
                     e.getMessage(),
@@ -432,7 +431,6 @@ public class MeusCAsController {
             RedirectAttributes redirectAttributes) {
 
         try {
-
             CentroAprendizagem ca = buscarCA(id);
 
             validarPermissao(ca, authentication);
@@ -443,7 +441,6 @@ public class MeusCAsController {
 
             // Revalidar disponibilidade antes da reativação
             if (ativo) {
-
                 validarDadosCA(
                         ca.getDisciplina(),
                         ca.getSala(),
@@ -481,7 +478,6 @@ public class MeusCAsController {
                     "mensagem", mensagem);
 
         } catch (IllegalArgumentException e) {
-
             redirectAttributes.addFlashAttribute(
                     "erro", e.getMessage());
         }
@@ -515,7 +511,6 @@ public class MeusCAsController {
 
         // Verificar permissão durante a edição
         if (caId != null) {
-
             CentroAprendizagem ca = centroAprendizagemRepository
                     .findById(caId).orElse(null);
 
@@ -575,7 +570,6 @@ public class MeusCAsController {
             RedirectAttributes redirectAttributes) {
 
         try {
-
             cancelamentoCAService.cancelarOcorrencia(
                     id,
                     dataAtendimento,
@@ -587,7 +581,6 @@ public class MeusCAsController {
                     + "As inscrições desta data foram canceladas.");
 
         } catch (IllegalArgumentException e) {
-
             redirectAttributes.addFlashAttribute(
                     "erro", e.getMessage());
         }
@@ -597,7 +590,6 @@ public class MeusCAsController {
 
     // Buscar CA pelo ID
     private CentroAprendizagem buscarCA(Long id) {
-
         return centroAprendizagemRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException(
                         "Centro de Aprendizagem não encontrado."));
@@ -605,7 +597,6 @@ public class MeusCAsController {
 
     // Verificar se o usuário é administrador
     private boolean isAdmin(Authentication authentication) {
-
         return authentication.getAuthorities()
                 .stream()
                 .anyMatch(papel ->
@@ -746,7 +737,6 @@ public class MeusCAsController {
             Long caId) {
 
         if (caId == null) {
-
             return centroAprendizagemRepository
                     .existsBySalaIdAndDiaSemanaAndAtivoTrueAndHoraInicioLessThanAndHoraFimGreaterThan(
                             salaId,
@@ -773,7 +763,6 @@ public class MeusCAsController {
             Long caId) {
 
         if (caId == null) {
-
             return centroAprendizagemRepository
                     .existsByResponsavelIdAndDiaSemanaAndAtivoTrueAndHoraInicioLessThanAndHoraFimGreaterThan(
                             responsavelId,

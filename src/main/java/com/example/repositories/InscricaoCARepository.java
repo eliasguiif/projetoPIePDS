@@ -55,4 +55,7 @@ public interface InscricaoCARepository
             Long caId,
             LocalDate dataAtendimento,
             StatusInscricao status);
+    
+    // Excluir inscrições vinculadas ao CA
+    void deleteByCaId(Long caId);
 }
