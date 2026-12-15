@@ -47,5 +47,17 @@ public interface InscricaoCARepository
 
     List<InscricaoCA> findByAlunoIdOrderByDataAtendimentoDesc(
             Long alunoId);
+ // Buscar inscricoes confirmadas a partir de uma data
 
+    List<InscricaoCA>
+        findByCaIdAndStatusAndDataAtendimentoGreaterThanEqual(
+                Long caId,
+                StatusInscricao status,
+                LocalDate dataAtendimento);
+ // Buscar inscricoes confirmadas de uma ocorrencia
+
+    List<InscricaoCA> findByCaIdAndDataAtendimentoAndStatus(
+            Long caId,
+            LocalDate dataAtendimento,
+            StatusInscricao status);
 }

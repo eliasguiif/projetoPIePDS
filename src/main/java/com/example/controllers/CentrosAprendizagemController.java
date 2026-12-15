@@ -150,22 +150,10 @@ public class CentrosAprendizagemController {
 
         for (CentroAprendizagem ca : cas) {
 
-            // Calcular o proximo atendimento
+            // Calcular o proximo atendimento nao cancelado
 
-            LocalDate proximaData = hoje.with(
-                TemporalAdjusters.nextOrSame(ca.getDiaSemana())
-            );
-
-
-            // Se o atendimento de hoje ja terminou,
-            // considerar a proxima semana
-
-            if (proximaData.equals(hoje)
-                    && !agora.isBefore(ca.getHoraFim())) {
-
-                proximaData = proximaData.plusWeeks(1);
-
-            }
+            LocalDate proximaData = inscricaoCAService
+                    .calcularProximaData(ca, dataHoraAtual);
 
 
             // Prazo de inscricao: 17h do dia anterior

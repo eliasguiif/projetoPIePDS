@@ -192,14 +192,93 @@ public class MeusAtendimentosController {
 
         model.addAttribute("cancelados", cancelados);
 
+     // Classificar atendimentos solicitados
 
+        List<SolicitacaoCA> solicitacoesProximas = new ArrayList<>();
+
+        List<SolicitacaoCA> solicitacoesEncerradas = new ArrayList<>();
+
+        List<SolicitacaoCA> solicitacoesCanceladas = new ArrayList<>();
+
+        List<SolicitacaoCA> solicitacoesRecusadas = new ArrayList<>();
+
+
+        for (SolicitacaoCA solicitacao : solicitacoes) {
+
+            switch (solicitacao.getStatus()) {
+
+                case ACEITA:
+
+                    LocalDateTime termino = solicitacao
+                            .getDataAtendimento()
+                            .atTime(solicitacao.getHoraFim());
+
+                    if (agora.isBefore(termino)) {
+
+                        solicitacoesProximas.add(solicitacao);
+
+                    } else {
+
+                        solicitacoesEncerradas.add(solicitacao);
+
+                    }
+
+                    break;
+
+
+                case CANCELADA:
+
+                    solicitacoesCanceladas.add(solicitacao);
+
+                    break;
+
+
+                case RECUSADA:
+
+                    solicitacoesRecusadas.add(solicitacao);
+
+                    break;
+
+
+                default:
+
+                    break;
+
+            }
+
+        }
+
+
+        // Ordenar os proximos atendimentos solicitados
+
+        solicitacoesProximas.sort(
+                Comparator.comparing(SolicitacaoCA::getDataAtendimento)
+                        .thenComparing(SolicitacaoCA::getHoraInicio));
+
+
+        // Enviar listas para o HTML
+
+        model.addAttribute("solicitacoesProximas",
+                solicitacoesProximas);
+
+        model.addAttribute("solicitacoesEncerradas",
+                solicitacoesEncerradas);
+
+        model.addAttribute("solicitacoesCanceladas",
+                solicitacoesCanceladas);
+
+        model.addAttribute("solicitacoesRecusadas",
+                solicitacoesRecusadas);
         // Indicadores
 
-        model.addAttribute("totalProximos", proximos.size());
+        model.addAttribute("totalProximos",
+                proximos.size() + solicitacoesProximas.size());
 
-        model.addAttribute("totalEncerrados", encerrados.size());
+        model.addAttribute("totalEncerrados",
+                encerrados.size() + solicitacoesEncerradas.size());
 
-        model.addAttribute("totalCancelados", cancelados.size());
+        model.addAttribute("totalCancelados",
+                cancelados.size() + solicitacoesCanceladas.size());
 
 
         // Informacoes sobre cancelamento

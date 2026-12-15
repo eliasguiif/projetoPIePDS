@@ -7,7 +7,9 @@ import java.util.Optional;
 import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
-
+import java.time.LocalDate;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import jakarta.persistence.LockModeType;
 
 import java.time.LocalTime;
@@ -93,4 +95,63 @@ public interface CentroAprendizagemRepository
     @Query("SELECT ca FROM CentroAprendizagem ca WHERE ca.id = :id")
     Optional<CentroAprendizagem> buscarParaInscricao(
             @Param("id") Long id);
+ // Verificar conflito de sala em uma data especifica
+
+    @Query("""
+        SELECT COUNT(ca)
+        FROM CentroAprendizagem ca
+        WHERE ca.sala.id = :salaId
+        AND ca.diaSemana = :diaSemana
+        AND ca.ativo = true
+        AND ca.horaInicio < :horaFim
+        AND ca.horaFim > :horaInicio
+        AND NOT EXISTS (
+            SELECT c.id
+            FROM CancelamentoCA c
+            WHERE c.ca.id = ca.id
+            AND c.dataAtendimento = :dataAtendimento
+        )
+        """)
+    long contarConflitosSalaNaData(
+
+            @Param("salaId") Long salaId,
+
+            @Param("diaSemana") DayOfWeek diaSemana,
+
+            @Param("horaFim") LocalTime horaFim,
+
+            @Param("horaInicio") LocalTime horaInicio,
+
+            @Param("dataAtendimento") LocalDate dataAtendimento);
+
+
+
+    // Verificar conflito de professor em uma data especifica
+
+    @Query("""
+        SELECT COUNT(ca)
+        FROM CentroAprendizagem ca
+        WHERE ca.responsavel.id = :responsavelId
+        AND ca.diaSemana = :diaSemana
+        AND ca.ativo = true
+        AND ca.horaInicio < :horaFim
+        AND ca.horaFim > :horaInicio
+        AND NOT EXISTS (
+            SELECT c.id
+            FROM CancelamentoCA c
+            WHERE c.ca.id = ca.id
+            AND c.dataAtendimento = :dataAtendimento
+        )
+        """)
+    long contarConflitosProfessorNaData(
+
+            @Param("responsavelId") Long responsavelId,
+
+            @Param("diaSemana") DayOfWeek diaSemana,
+
+            @Param("horaFim") LocalTime horaFim,
+
+            @Param("horaInicio") LocalTime horaInicio,
+
+            @Param("dataAtendimento") LocalDate dataAtendimento);
 }
