@@ -1,96 +1,83 @@
 package com.example.controllers;
 
-import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
+import java.util.Comparator;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.servlet.ModelAndView;
 
-import com.example.models.Papel;
 import com.example.models.Usuario;
-import com.example.repositories.PapelRepository;
 import com.example.repositories.UsuarioRepository;
+
 
 @Controller
 @RequestMapping("/usuarios")
+@PreAuthorize("hasRole('ADMIN')")
 public class UsuarioController {
 
-	@Autowired
-	private PapelRepository pr;
-	@Autowired
-	private UsuarioRepository ur;
+    @Autowired
+    private UsuarioRepository usuarioRepository;
 
-	@GetMapping("/form")
-	public String form() {
-		return "usuarios/form";
-	}
 
-	@PostMapping
-	public String salvar(Usuario usuario) {
-		String senha = usuario.getSenha();
-		String senhaCrypto = new BCryptPasswordEncoder().encode(senha);
-		usuario.setSenha(senhaCrypto);
+    // Exibir usuarios que acessaram pelo SUAP
 
-		Papel papel = pr.findByNome("ROLE_VENDAS");
-		List<Papel> papeis = new ArrayList<Papel>();
-		papeis.add(papel);
-		usuario.setPapeis(papeis);
+    @GetMapping
+    public String listarUsuarios(Model model) {
 
-		ur.save(usuario);
 
-		return "redirect:/";
-	}
+        // Buscar alunos e professores cadastrados
 
-	@GetMapping
-	@PreAuthorize("hasRole('ADMIN')")
-	public ModelAndView lista() {
-		ModelAndView md = new ModelAndView("usuarios/lista");
+        List<String> nomes = usuarioRepository.findAll()
+                .stream()
 
-		md.addObject("usuarios", ur.findAll());
+                // Considerar apenas usuarios com matricula
 
-		return md;
-	} 
-	@GetMapping("/{id}")
-	public ModelAndView selecionarUsuario(@PathVariable Long id) {
-		ModelAndView md = new ModelAndView();
+                .filter(usuario ->
+                        usuario.getMatricula() != null
+                        && !usuario.getMatricula().isBlank())
 
-		Optional<Usuario> optional = ur.findById(id);
-		
-		if(optional.isEmpty()) {
-			md.setViewName("redirect:/usuarios");
-			return md;
-		}
-		
-		md.setViewName("usuarios/edit");
-		md.addObject("usuario", optional.get());
-		md.addObject("papeis", pr.findAll());
-			
-		return md;
-	}
 
-	@PostMapping("/{id}")
-	@PreAuthorize("hasRole('ADMIN')")
-	public String salvarPapeis(Usuario usuarioForm) {
-		 
-		Optional<Usuario> optional = ur.findById(usuarioForm.getId());
-		
-		if(optional.isEmpty()) {
-			
-			return "redirect:/usuarios";
-			
-		}
-		Usuario usuario = optional.get();
-		usuario.setPapeis(usuarioForm.getPapeis());
-		ur.save(usuario);
-		return "redirect:/usuarios";
-	}
-	
+                // Considerar apenas alunos e professores
+
+                .filter(usuario ->
+                        usuario.getPapeis() != null
+                        && usuario.getPapeis().stream()
+                        .anyMatch(papel ->
+                                "ROLE_ALUNO".equals(papel.getNome())
+                                ||
+                                "ROLE_PROFESSOR".equals(papel.getNome())))
+
+
+                // Obter somente os nomes
+
+                .map(Usuario::getNome)
+
+
+                // Ignorar nomes invalidos
+
+                .filter(nome ->
+                        nome != null && !nome.isBlank())
+
+
+                // Organizar em ordem alfabetica
+
+                .sorted(Comparator.comparing(
+                        String::toLowerCase))
+
+                .toList();
+
+
+        // Enviar somente os nomes para o HTML
+
+        model.addAttribute("nomes", nomes);
+
+
+        return "usuarios/lista";
+
+    }
+
 }
