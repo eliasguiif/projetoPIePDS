@@ -1,28 +1,24 @@
 <!DOCTYPE html>
-<html lang="pt-BR"
-      xmlns:th="http://www.thymeleaf.org">
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
 
 <head>
-
     <meta charset="UTF-8">
-
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <title>Configurar horários</title>
 
+    <!-- Ícones e estilos do Materialize -->
     <link rel="stylesheet"
           href="https://cdnjs.cloudflare.com/ajax/libs/materialize/1.0.0/css/materialize.min.css">
 
-    <link href="https://fonts.googleapis.com/icon?family=Material+Icons"
-          rel="stylesheet">
-
+    <link rel="stylesheet"
+          href="https://fonts.googleapis.com/icon?family=Material+Icons">
 </head>
 
 <body>
 
+    <!-- Cabeçalho e menu -->
     <div th:replace="~{fragments/commons :: cabecalho}"></div>
-
     <div th:replace="~{fragments/commons :: menu}"></div>
 
     <main class="container">
@@ -31,11 +27,12 @@
 
         <h5 th:text="${sala.nome}"></h5>
 
-        <p>Defina os dias e horários em que esta sala
-           estará disponível para os Centros de Aprendizagem.</p>
+        <p>
+            Defina os dias e horários em que esta sala
+            estará disponível para os Centros de Aprendizagem.
+        </p>
 
         <!-- Status da sala -->
-
         <p th:if="${sala.ativo}"
            class="green-text text-darken-2">
             Sala habilitada
@@ -46,8 +43,7 @@
             Sala desabilitada
         </p>
 
-        <!-- Mensagens -->
-
+        <!-- Mensagens de retorno -->
         <div th:if="${mensagem}"
              class="card-panel green lighten-4 green-text text-darken-4"
              th:text="${mensagem}">
@@ -59,9 +55,7 @@
         </div>
 
         <!-- Cadastro de disponibilidade -->
-
         <div class="card">
-
             <div class="card-content">
 
                 <span class="card-title">
@@ -75,10 +69,11 @@
                     <div class="row">
 
                         <!-- Dia da semana -->
-
                         <div class="input-field col s12 m4">
 
-                            <select name="diaSemana" required>
+                            <select id="diaSemana"
+                                    name="diaSemana"
+                                    required>
 
                                 <option value="" disabled selected>
                                     Selecione o dia
@@ -94,12 +89,11 @@
 
                             </select>
 
-                            <label>Dia da semana</label>
+                            <label for="diaSemana">Dia da semana</label>
 
                         </div>
 
                         <!-- Horário inicial -->
-
                         <div class="input-field col s12 m4">
 
                             <input type="time"
@@ -114,7 +108,6 @@
                         </div>
 
                         <!-- Horário final -->
-
                         <div class="input-field col s12 m4">
 
                             <input type="time"
@@ -141,13 +134,10 @@
                 </form>
 
             </div>
-
         </div>
 
-        <!-- Lista de horários -->
-
+        <!-- Lista de horários cadastrados -->
         <div class="card">
-
             <div class="card-content">
 
                 <span class="card-title">
@@ -158,20 +148,19 @@
                 <table class="highlight responsive-table">
 
                     <thead>
-
                         <tr>
                             <th>Dia da semana</th>
                             <th>Início</th>
                             <th>Fim</th>
                             <th>Ações</th>
                         </tr>
-
                     </thead>
 
                     <tbody>
 
                         <tr th:each="horario : ${horarios}">
 
+                            <!-- Traduzir o dia da semana -->
                             <td th:switch="${horario.diaSemana.name()}">
 
                                 <span th:case="'MONDAY'">Segunda-feira</span>
@@ -188,6 +177,7 @@
 
                             <td th:text="${#temporals.format(horario.horaFim, 'HH:mm')}"></td>
 
+                            <!-- Exclusão de horário -->
                             <td>
 
                                 <form th:action="@{/administrativo/salas/{id}/horarios/{horarioId}/excluir(id=${sala.id}, horarioId=${horario.id})}"
@@ -208,6 +198,7 @@
 
                         </tr>
 
+                        <!-- Lista de horários vazia -->
                         <tr th:if="${#lists.isEmpty(horarios)}">
 
                             <td colspan="4" class="center grey-text">
@@ -221,11 +212,9 @@
                 </table>
 
             </div>
-
         </div>
 
-        <!-- Botão voltar -->
-
+        <!-- Retorno à administração -->
         <a th:href="@{/administrativo}"
            class="btn grey darken-2 waves-effect waves-light">
 
@@ -238,20 +227,18 @@
 
     </main>
 
+    <!-- Rodapé -->
     <div th:replace="~{fragments/commons :: rodape}"></div>
 
+    <!-- JavaScript do Materialize -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/materialize/1.0.0/js/materialize.min.js"></script>
 
     <script>
-
+        // Inicializar o seletor de dias da semana
         document.addEventListener('DOMContentLoaded', function() {
-
-            var selects = document.querySelectorAll('select');
-
+            const selects = document.querySelectorAll('select');
             M.FormSelect.init(selects);
-
         });
-
     </script>
 
 </body>

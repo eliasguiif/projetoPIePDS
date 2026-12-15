@@ -10,28 +10,19 @@ import com.example.models.CancelamentoCA;
 public interface CancelamentoCARepository
         extends JpaRepository<CancelamentoCA, Long> {
 
-
-    // Verificar se uma ocorrencia foi cancelada
-
+    // Verificar se uma ocorrência foi cancelada
     boolean existsByCaIdAndDataAtendimento(
             Long caId,
             LocalDate dataAtendimento);
 
-
-    // Buscar cancelamentos de um CA
-
+    // Buscar histórico de cancelamentos do CA
     List<CancelamentoCA> findByCaIdOrderByDataAtendimentoDesc(
             Long caId);
 
-
-    // Buscar cancelamentos em uma determinada data
-
+    // Buscar cancelamentos por data
     List<CancelamentoCA> findByDataAtendimento(
             LocalDate dataAtendimento);
 
-
-    // Verificar se um CA possui historico de cancelamentos
-
+    // Verificar se o CA possui cancelamentos
     boolean existsByCaId(Long caId);
-
 }

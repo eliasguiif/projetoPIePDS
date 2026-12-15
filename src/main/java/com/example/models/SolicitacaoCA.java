@@ -4,7 +4,15 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 
-import jakarta.persistence.*;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
 
 @Entity
 public class SolicitacaoCA {
@@ -13,42 +21,28 @@ public class SolicitacaoCA {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-
-    // Aluno que realizou a solicitacao
-
+    // Aluno que realizou a solicitação
     @ManyToOne(optional = false)
     @JoinColumn(name = "aluno_id", nullable = false)
     private Usuario aluno;
 
-
     // Disciplina solicitada
-
     @ManyToOne(optional = false)
     @JoinColumn(name = "disciplina_id", nullable = false)
     private Disciplina disciplina;
 
-
-    // Professor ou administrador que aceitou
-
+    // Responsável e sala definidos na aceitação
     @ManyToOne
     @JoinColumn(name = "responsavel_id")
     private Usuario responsavel;
-
-
-    // Sala definida na aprovacao
 
     @ManyToOne
     @JoinColumn(name = "sala_id")
     private Sala sala;
 
-
-    // Data desejada para o atendimento
-
+    // Data e horários desejados
     @Column(nullable = false)
     private LocalDate dataAtendimento;
-
-
-    // Horarios desejados
 
     @Column(nullable = false)
     private LocalTime horaInicio;
@@ -56,34 +50,20 @@ public class SolicitacaoCA {
     @Column(nullable = false)
     private LocalTime horaFim;
 
-
-    // Motivo da solicitacao
-
+    // Assunto da solicitação
     @Column(nullable = false, length = 1000)
     private String assunto;
 
-
-    // Status da solicitacao
-
+    // Solicitações são inicialmente pendentes
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
-    private StatusSolicitacao status =
-            StatusSolicitacao.PENDENTE;
+    private StatusSolicitacao status = StatusSolicitacao.PENDENTE;
 
-
-    // Data em que a solicitacao foi realizada
-
+    // Data e horário de envio da solicitação
     @Column(nullable = false)
     private LocalDateTime dataSolicitacao;
 
-
-   
-
-   
-
-
-    // Getters e Setters
-
+    // Getters e setters
 
     public Long getId() {
         return id;
@@ -93,7 +73,6 @@ public class SolicitacaoCA {
         this.id = id;
     }
 
-
     public Usuario getAluno() {
         return aluno;
     }
@@ -101,7 +80,6 @@ public class SolicitacaoCA {
     public void setAluno(Usuario aluno) {
         this.aluno = aluno;
     }
-
 
     public Disciplina getDisciplina() {
         return disciplina;
@@ -111,7 +89,6 @@ public class SolicitacaoCA {
         this.disciplina = disciplina;
     }
 
-
     public Usuario getResponsavel() {
         return responsavel;
     }
@@ -119,7 +96,6 @@ public class SolicitacaoCA {
     public void setResponsavel(Usuario responsavel) {
         this.responsavel = responsavel;
     }
-
 
     public Sala getSala() {
         return sala;
@@ -129,7 +105,6 @@ public class SolicitacaoCA {
         this.sala = sala;
     }
 
-
     public LocalDate getDataAtendimento() {
         return dataAtendimento;
     }
@@ -137,7 +112,6 @@ public class SolicitacaoCA {
     public void setDataAtendimento(LocalDate dataAtendimento) {
         this.dataAtendimento = dataAtendimento;
     }
-
 
     public LocalTime getHoraInicio() {
         return horaInicio;
@@ -147,7 +121,6 @@ public class SolicitacaoCA {
         this.horaInicio = horaInicio;
     }
 
-
     public LocalTime getHoraFim() {
         return horaFim;
     }
@@ -155,7 +128,6 @@ public class SolicitacaoCA {
     public void setHoraFim(LocalTime horaFim) {
         this.horaFim = horaFim;
     }
-
 
     public String getAssunto() {
         return assunto;
@@ -165,7 +137,6 @@ public class SolicitacaoCA {
         this.assunto = assunto;
     }
 
-
     public StatusSolicitacao getStatus() {
         return status;
     }
@@ -173,6 +144,7 @@ public class SolicitacaoCA {
     public void setStatus(StatusSolicitacao status) {
         this.status = status;
     }
+
     public LocalDateTime getDataSolicitacao() {
         return dataSolicitacao;
     }
@@ -180,7 +152,4 @@ public class SolicitacaoCA {
     public void setDataSolicitacao(LocalDateTime dataSolicitacao) {
         this.dataSolicitacao = dataSolicitacao;
     }
-
-   
-
 }

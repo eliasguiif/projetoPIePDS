@@ -4,7 +4,8 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 import com.example.models.Papel;
 
-public interface PapelRepository extends JpaRepository<Papel, Long>{
+public interface PapelRepository extends JpaRepository<Papel, Long> {
 
-	Papel findByNome(String nome); 
+    // Buscar papel pelo nome
+    Papel findByNome(String nome);
 }

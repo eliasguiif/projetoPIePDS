@@ -2,6 +2,7 @@ package com.example.services;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.time.ZoneId;
 import java.util.List;
 
@@ -26,6 +27,12 @@ import com.example.repositories.UsuarioRepository;
 @Service
 public class CancelamentoCAService {
 
+    private static final ZoneId FUSO_HORARIO =
+            ZoneId.of("America/Fortaleza");
+
+    private static final LocalTime HORARIO_LIMITE =
+            LocalTime.of(17, 0);
+
     @Autowired
     private CancelamentoCARepository cancelamentoCARepository;
 
@@ -38,9 +45,7 @@ public class CancelamentoCAService {
     @Autowired
     private UsuarioRepository usuarioRepository;
 
-
-    // Cancelar uma ocorrencia de CA fixo
-
+    // Cancelar ocorrência de CA fixo
     @PreAuthorize("hasAnyRole('PROFESSOR', 'ADMIN')")
     @Transactional(isolation = Isolation.READ_COMMITTED)
     public void cancelarOcorrencia(
@@ -48,117 +53,28 @@ public class CancelamentoCAService {
             LocalDate dataAtendimento,
             Authentication authentication) {
 
-
-        // Buscar usuario responsavel pelo cancelamento
-
+        // Buscar usuário com bloqueio
         Usuario usuario = usuarioRepository
                 .buscarParaInscricao(authentication.getName());
 
         if (usuario == null) {
-
             throw new IllegalArgumentException(
                     "Usuário não encontrado.");
-
         }
 
-
-        // Verificar se o usuario e administrador
-
-        boolean isAdmin = authentication
-                .getAuthorities()
-                .stream()
-                .anyMatch(autoridade ->
-                        autoridade.getAuthority()
-                                .equals("ROLE_ADMIN"));
-
-
         // Buscar CA com bloqueio
-
         CentroAprendizagem ca = centroAprendizagemRepository
                 .buscarParaInscricao(caId)
                 .orElseThrow(() -> new IllegalArgumentException(
                         "Centro de Aprendizagem não encontrado."));
 
+        validarPermissao(ca, usuario, authentication);
 
-        // Verificar permissao
+        LocalDateTime agora = LocalDateTime.now(FUSO_HORARIO);
 
-        if (!isAdmin && !ca.getResponsavel()
-                .getId().equals(usuario.getId())) {
-
-            throw new IllegalArgumentException(
-                    "Você não possui permissão para cancelar este CA.");
-
-        }
-
-
-        // Verificar se o CA esta ativo
-
-        if (!ca.isAtivo()) {
-
-            throw new IllegalArgumentException(
-                    "Este CA está desativado.");
-
-        }
-
-
-        // Verificar data informada
-
-        if (dataAtendimento == null) {
-
-            throw new IllegalArgumentException(
-                    "Informe a data do atendimento.");
-
-        }
-
-
-        // Verificar dia da semana
-
-        if (dataAtendimento.getDayOfWeek() != ca.getDiaSemana()) {
-
-            throw new IllegalArgumentException(
-                    "A data informada não corresponde ao dia deste CA.");
-
-        }
-
-
-        // Data e horario atual
-
-        LocalDateTime agora = LocalDateTime.now(
-                ZoneId.of("America/Fortaleza"));
-
-
-        // Calcular prazo de cancelamento
-
-        LocalDateTime prazoCancelamento = dataAtendimento
-                .minusDays(1)
-                .atTime(17, 0);
-
-
-        // Verificar prazo
-
-        if (agora.isAfter(prazoCancelamento)) {
-
-            throw new IllegalArgumentException(
-                    "O prazo de cancelamento deste atendimento foi encerrado.");
-
-        }
-
-
-        // Verificar se a ocorrencia ja foi cancelada
-
-        if (cancelamentoCARepository
-                .existsByCaIdAndDataAtendimento(
-                        caId,
-                        dataAtendimento)) {
-
-            throw new IllegalArgumentException(
-                    "Este atendimento já foi cancelado.");
-
-        }
-
+        validarCancelamento(ca, dataAtendimento, agora);
 
         // Registrar cancelamento
-
         CancelamentoCA cancelamento = new CancelamentoCA();
 
         cancelamento.setCa(ca);
@@ -168,8 +84,71 @@ public class CancelamentoCAService {
 
         cancelamentoCARepository.save(cancelamento);
 
+        cancelarInscricoes(caId, dataAtendimento);
+    }
 
-        // Buscar inscricoes confirmadas daquela data
+    // Verificar permissão de cancelamento
+    private void validarPermissao(
+            CentroAprendizagem ca,
+            Usuario usuario,
+            Authentication authentication) {
+
+        boolean isAdmin = authentication.getAuthorities()
+                .stream()
+                .anyMatch(autoridade ->
+                        "ROLE_ADMIN".equals(autoridade.getAuthority()));
+
+        if (!isAdmin
+                && !ca.getResponsavel().getId().equals(usuario.getId())) {
+
+            throw new IllegalArgumentException(
+                    "Você não possui permissão para cancelar este CA.");
+        }
+    }
+
+    // Validar cancelamento da ocorrência
+    private void validarCancelamento(
+            CentroAprendizagem ca,
+            LocalDate dataAtendimento,
+            LocalDateTime agora) {
+
+        if (!ca.isAtivo()) {
+            throw new IllegalArgumentException(
+                    "Este CA está desativado.");
+        }
+
+        if (dataAtendimento == null) {
+            throw new IllegalArgumentException(
+                    "Informe a data do atendimento.");
+        }
+
+        if (dataAtendimento.getDayOfWeek() != ca.getDiaSemana()) {
+            throw new IllegalArgumentException(
+                    "A data informada não corresponde ao dia deste CA.");
+        }
+
+        // Prazo de cancelamento: 17h do dia anterior
+        LocalDateTime prazo = dataAtendimento.minusDays(1)
+                .atTime(HORARIO_LIMITE);
+
+        if (agora.isAfter(prazo)) {
+            throw new IllegalArgumentException(
+                    "O prazo de cancelamento deste atendimento foi encerrado.");
+        }
+
+        if (cancelamentoCARepository
+                .existsByCaIdAndDataAtendimento(
+                        ca.getId(), dataAtendimento)) {
+
+            throw new IllegalArgumentException(
+                    "Este atendimento já foi cancelado.");
+        }
+    }
+
+    // Cancelar inscrições confirmadas da ocorrência
+    private void cancelarInscricoes(
+            Long caId,
+            LocalDate dataAtendimento) {
 
         List<InscricaoCA> inscricoes = inscricaoCARepository
                 .findByCaIdAndDataAtendimentoAndStatus(
@@ -177,20 +156,9 @@ public class CancelamentoCAService {
                         dataAtendimento,
                         StatusInscricao.CONFIRMADA);
 
-
-        // Cancelar todas as inscricoes confirmadas
-
-        for (InscricaoCA inscricao : inscricoes) {
-
-            inscricao.setStatus(StatusInscricao.CANCELADA);
-
-        }
-
-
-        // Salvar inscricoes canceladas
+        inscricoes.forEach(inscricao ->
+                inscricao.setStatus(StatusInscricao.CANCELADA));
 
         inscricaoCARepository.saveAll(inscricoes);
-
     }
-
 }

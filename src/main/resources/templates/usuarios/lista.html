@@ -1,154 +1,99 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org"
-      lang="pt-BR">
+<html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
 
 <head>
-
     <meta charset="UTF-8">
-
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <title>Usuários - Centros de Aprendizagem</title>
 
-
-    <!-- Google Material Icons -->
-
-    <link href="https://fonts.googleapis.com/icon?family=Material+Icons"
-          rel="stylesheet">
-
-
-    <!-- Materialize CSS -->
+    <!-- Ícones e estilos do Materialize -->
+    <link rel="stylesheet"
+          href="https://fonts.googleapis.com/icon?family=Material+Icons">
 
     <link rel="stylesheet"
           href="https://cdnjs.cloudflare.com/ajax/libs/materialize/1.0.0/css/materialize.min.css">
 
-
     <style>
-
+        /* Estrutura da página */
         body {
-
             display: flex;
             min-height: 100vh;
             flex-direction: column;
             background-color: #f5f7fa;
-
         }
 
         main {
-
             flex: 1;
             padding-top: 25px;
             padding-bottom: 40px;
-
         }
 
         .titulo-pagina {
-
             color: #1565c0;
             font-weight: 600;
-
         }
 
+        /* Lista de usuários */
         .lista-usuarios {
-
             border-radius: 8px;
             overflow: hidden;
-
         }
 
         .usuario-item {
-
             display: flex;
             align-items: center;
             gap: 16px;
             min-height: 65px;
-
         }
 
         .icone-usuario {
-
             display: flex;
             align-items: center;
             justify-content: center;
-
             width: 42px;
             height: 42px;
-
             border-radius: 50%;
-
             background-color: #e3f2fd;
             color: #1565c0;
-
             flex-shrink: 0;
-
         }
 
         .nome-usuario {
-
             font-size: 1.05rem;
             color: #37474f;
-
         }
 
+        /* Mensagem de lista vazia */
         .mensagem-vazia {
-
             padding: 35px;
             text-align: center;
             border-radius: 8px;
-
         }
-
     </style>
-
 </head>
-
 
 <body>
 
-
-    <!-- Cabecalho -->
-
-    <div th:replace="~{fragments/commons :: cabecalho}">
-    </div>
-
-
-    <!-- Menu -->
-
-    <div th:replace="~{fragments/commons :: menu}">
-    </div>
-
+    <!-- Cabeçalho e menu -->
+    <div th:replace="~{fragments/commons :: cabecalho}"></div>
+    <div th:replace="~{fragments/commons :: menu}"></div>
 
     <main class="container">
 
-
-        <!-- Titulo da pagina -->
-
+        <!-- Identificação da página -->
         <h4 class="titulo-pagina">
-
-            <i class="material-icons left">
-                people
-            </i>
-
+            <i class="material-icons left">people</i>
             Usuários
-
         </h4>
 
-
         <p class="grey-text text-darken-1">
-
             Usuários que já acessaram o sistema pelo SUAP.
-
         </p>
 
+        <div class="divider" style="margin: 25px 0;"></div>
 
-        <div class="divider"
-             style="margin: 25px 0;">
-        </div>
-
-
-        <!-- Lista vazia -->
-
+        <!-- Mensagem exibida quando não existem usuários -->
         <div th:if="${#lists.isEmpty(nomes)}"
              class="card-panel mensagem-vazia">
 
@@ -157,82 +102,41 @@
             </i>
 
             <h6 class="grey-text text-darken-2">
-
                 Nenhum usuário encontrado.
-
             </h6>
 
             <p class="grey-text">
-
                 Os usuários aparecerão aqui após
                 acessarem o sistema pelo SUAP.
-
             </p>
 
         </div>
 
-
-        <!-- Lista de usuarios -->
-
+        <!-- Lista de usuários -->
         <ul th:unless="${#lists.isEmpty(nomes)}"
             class="collection lista-usuarios z-depth-1">
-
 
             <li th:each="nome : ${nomes}"
                 class="collection-item usuario-item">
 
-
-                <!-- Icone -->
-
                 <div class="icone-usuario">
-
-                    <i class="material-icons">
-                        person
-                    </i>
-
+                    <i class="material-icons">person</i>
                 </div>
 
-
-                <!-- Nome -->
-
                 <span class="nome-usuario"
-                      th:text="${nome}">
-                </span>
-
+                      th:text="${nome}"></span>
 
             </li>
 
-
         </ul>
-
 
     </main>
 
+    <!-- Rodapé -->
+    <div th:replace="~{fragments/commons :: rodape}"></div>
 
-    <!-- Rodape -->
-
-    <div th:replace="~{fragments/commons :: rodape}">
-    </div>
-
-
-    <!-- Materialize JavaScript -->
-
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/materialize/1.0.0/js/materialize.min.js">
-    </script>
-
-
-    <script>
-
-        document.addEventListener('DOMContentLoaded', function () {
-
-            M.Sidenav.init(
-                document.querySelectorAll('.sidenav')
-            );
-
-        });
-
-    </script>
-
+    <!-- JavaScript do Materialize -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/materialize/1.0.0/js/materialize.min.js"></script>
 
 </body>
 

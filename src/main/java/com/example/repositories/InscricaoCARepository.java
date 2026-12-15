@@ -12,50 +12,45 @@ import com.example.models.StatusInscricao;
 public interface InscricaoCARepository
         extends JpaRepository<InscricaoCA, Long> {
 
+    // Contar inscrições de uma ocorrência
     long countByCaIdAndDataAtendimentoAndStatus(
             Long caId,
             LocalDate dataAtendimento,
             StatusInscricao status);
 
+    // Verificar se o CA possui inscrições
     boolean existsByCaId(Long caId);
 
-
-    // Buscar uma inscricao especifica
-
+    // Buscar inscrição específica
     Optional<InscricaoCA> findByCaIdAndAlunoIdAndDataAtendimento(
             Long caId,
             Long alunoId,
             LocalDate dataAtendimento);
 
-
-    // Verificar se o aluno ja esta inscrito
-
+    // Verificar se o aluno já está inscrito
     boolean existsByCaIdAndAlunoIdAndDataAtendimentoAndStatus(
             Long caId,
             Long alunoId,
             LocalDate dataAtendimento,
             StatusInscricao status);
 
+    // Buscar histórico de inscrições do aluno
+    List<InscricaoCA> findByAlunoIdOrderByDataAtendimentoDesc(
+            Long alunoId);
 
-    // Buscar inscricoes do aluno em uma determinada data
-
+    // Buscar inscrições do aluno em determinada data
     List<InscricaoCA> findByAlunoIdAndDataAtendimentoAndStatus(
             Long alunoId,
             LocalDate dataAtendimento,
             StatusInscricao status);
- // Buscar todas as inscricoes de um aluno
 
-    List<InscricaoCA> findByAlunoIdOrderByDataAtendimentoDesc(
-            Long alunoId);
- // Buscar inscricoes confirmadas a partir de uma data
+    // Buscar inscrições do CA a partir de uma data
+    List<InscricaoCA> findByCaIdAndStatusAndDataAtendimentoGreaterThanEqual(
+            Long caId,
+            StatusInscricao status,
+            LocalDate dataAtendimento);
 
-    List<InscricaoCA>
-        findByCaIdAndStatusAndDataAtendimentoGreaterThanEqual(
-                Long caId,
-                StatusInscricao status,
-                LocalDate dataAtendimento);
- // Buscar inscricoes confirmadas de uma ocorrencia
-
+    // Buscar inscrições de uma ocorrência
     List<InscricaoCA> findByCaIdAndDataAtendimentoAndStatus(
             Long caId,
             LocalDate dataAtendimento,

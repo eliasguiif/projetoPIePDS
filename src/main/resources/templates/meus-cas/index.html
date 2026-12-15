@@ -4,9 +4,7 @@
       xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity6">
 
 <head>
-
     <meta charset="UTF-8">
-
     <meta name="viewport"
           content="width=device-width, initial-scale=1.0">
 
@@ -19,7 +17,6 @@
           rel="stylesheet">
 
     <style>
-
         .indicador {
             min-height: 155px;
         }
@@ -55,19 +52,14 @@
             margin-top: 35px;
             margin-bottom: 20px;
         }
-
     </style>
-
 </head>
 
 <body>
 
-    <!-- Cabecalho e menu -->
-
+    <!-- Cabeçalho e menu -->
     <div th:replace="~{fragments/commons :: cabecalho}"></div>
-
     <div th:replace="~{fragments/commons :: menu}"></div>
-
 
     <main class="container">
 
@@ -77,32 +69,21 @@
             Cadastre e gerencie os Centros de Aprendizagem.
         </p>
 
-
         <!-- Mensagens de sucesso e erro -->
-
         <div th:if="${mensagem}"
              class="card-panel green lighten-4 green-text text-darken-4">
-
             <span th:text="${mensagem}"></span>
-
         </div>
 
         <div th:if="${erro}"
              class="card-panel red lighten-4 red-text text-darken-4">
-
             <span th:text="${erro}"></span>
-
         </div>
 
-
         <!-- Indicador de CAs ativos -->
-
         <div class="row">
-
             <div class="col s12">
-
                 <div class="card indicador">
-
                     <div class="card-content center">
 
                         <i class="material-icons medium blue-text text-darken-2">
@@ -117,18 +98,12 @@
                         <span>CAs ativos</span>
 
                     </div>
-
                 </div>
-
             </div>
-
         </div>
 
-
-        <!-- Formulario de cadastro -->
-
+        <!-- Formulário de cadastro -->
         <div class="card">
-
             <div class="card-content">
 
                 <span class="card-title">
@@ -136,11 +111,8 @@
                 </span>
 
                 <p class="grey-text text-darken-1">
-
                     Responsável:
-
                     <strong th:text="${responsavel.nome}"></strong>
-
                 </p>
 
                 <br>
@@ -151,7 +123,6 @@
                     <div class="row">
 
                         <!-- Disciplina -->
-
                         <div class="input-field col s12 m6">
 
                             <select name="disciplinaId" required>
@@ -171,9 +142,7 @@
 
                         </div>
 
-
                         <!-- Dia da semana -->
-
                         <div class="input-field col s12 m6">
 
                             <select id="diaSemana"
@@ -184,33 +153,13 @@
                                     Selecione um dia
                                 </option>
 
-                                <option value="MONDAY">
-                                    Segunda-feira
-                                </option>
-
-                                <option value="TUESDAY">
-                                    Terça-feira
-                                </option>
-
-                                <option value="WEDNESDAY">
-                                    Quarta-feira
-                                </option>
-
-                                <option value="THURSDAY">
-                                    Quinta-feira
-                                </option>
-
-                                <option value="FRIDAY">
-                                    Sexta-feira
-                                </option>
-
-                                <option value="SATURDAY">
-                                    Sábado
-                                </option>
-
-                                <option value="SUNDAY">
-                                    Domingo
-                                </option>
+                                <option value="MONDAY">Segunda-feira</option>
+                                <option value="TUESDAY">Terça-feira</option>
+                                <option value="WEDNESDAY">Quarta-feira</option>
+                                <option value="THURSDAY">Quinta-feira</option>
+                                <option value="FRIDAY">Sexta-feira</option>
+                                <option value="SATURDAY">Sábado</option>
+                                <option value="SUNDAY">Domingo</option>
 
                             </select>
 
@@ -220,11 +169,9 @@
 
                     </div>
 
-
                     <div class="row">
 
-                        <!-- Horario inicial -->
-
+                        <!-- Horário inicial -->
                         <div class="input-field col s12 m6">
 
                             <input type="time"
@@ -238,9 +185,7 @@
 
                         </div>
 
-
-                        <!-- Horario final -->
-
+                        <!-- Horário final -->
                         <div class="input-field col s12 m6">
 
                             <input type="time"
@@ -256,11 +201,9 @@
 
                     </div>
 
-
                     <div class="row">
 
                         <!-- Sala -->
-
                         <div class="input-field col s12 m6">
 
                             <select id="salaId"
@@ -279,16 +222,12 @@
 
                             <span id="mensagemSalas"
                                   class="helper-text">
-
                                 Informe o dia e os horários do CA.
-
                             </span>
 
                         </div>
 
-
                         <!-- Limite de alunos -->
-
                         <div class="input-field col s12 m6">
 
                             <input type="number"
@@ -305,16 +244,13 @@
 
                     </div>
 
-
-                    <!-- Botao cadastrar -->
-
+                    <!-- Botão cadastrar -->
                     <button type="submit"
                             id="btnSalvarCA"
                             class="btn waves-effect waves-light blue darken-2"
                             disabled>
 
                         <i class="material-icons left">add</i>
-
                         Cadastrar CA
 
                     </button>
@@ -322,19 +258,14 @@
                 </form>
 
             </div>
-
         </div>
 
-
         <!-- Listagem dos CAs -->
-
         <h5 class="titulo-secao">
             CAs cadastrados
         </h5>
 
-
-        <!-- Mensagem quando nao existem CAs -->
-
+        <!-- Mensagem quando não existem CAs -->
         <div th:if="${#lists.isEmpty(cas)}"
              class="card-panel center grey lighten-4">
 
@@ -350,61 +281,46 @@
 
         </div>
 
-
         <!-- Cards dos CAs -->
-
         <div class="row">
 
-            <div class="col s12 m6"
-                 th:each="ca : ${cas}">
+            <div class="col s12 m6" th:each="ca : ${cas}">
 
                 <div class="card card-ca">
 
                     <div class="card-content">
 
                         <!-- Disciplina -->
-
                         <span class="card-title"
-                              th:text="${ca.disciplina.nome}">
+                              th:text="${ca.disiplina.nome}">
                         </span>
 
-
                         <!-- Status -->
-
                         <span th:if="${ca.ativo}"
                               class="status-ca green lighten-4 green-text text-darken-4">
-
                             Ativo
-
                         </span>
 
                         <span th:unless="${ca.ativo}"
                               class="status-ca grey lighten-3 grey-text text-darken-2">
-
                             Inativo
-
                         </span>
 
                         <br>
                         <br>
 
-
-                        <!-- Responsavel -->
-
+                        <!-- Responsável -->
                         <div class="info-ca">
 
                             <i class="material-icons blue-text">
                                 person
                             </i>
 
-                            <span th:text="${ca.responsavel.nome}">
-                            </span>
+                            <span th:text="${ca.responsavel.nome}"></span>
 
                         </div>
 
-
                         <!-- Dia da semana -->
-
                         <div class="info-ca">
 
                             <i class="material-icons blue-text">
@@ -413,41 +329,19 @@
 
                             <span th:switch="${ca.diaSemana.name()}">
 
-                                <span th:case="'MONDAY'">
-                                    Segunda-feira
-                                </span>
-
-                                <span th:case="'TUESDAY'">
-                                    Terça-feira
-                                </span>
-
-                                <span th:case="'WEDNESDAY'">
-                                    Quarta-feira
-                                </span>
-
-                                <span th:case="'THURSDAY'">
-                                    Quinta-feira
-                                </span>
-
-                                <span th:case="'FRIDAY'">
-                                    Sexta-feira
-                                </span>
-
-                                <span th:case="'SATURDAY'">
-                                    Sábado
-                                </span>
-
-                                <span th:case="'SUNDAY'">
-                                    Domingo
-                                </span>
+                                <span th:case="'MONDAY'">Segunda-feira</span>
+                                <span th:case="'TUESDAY'">Terça-feira</span>
+                                <span th:case="'WEDNESDAY'">Quarta-feira</span>
+                                <span th:case="'THURSDAY'">Quinta-feira</span>
+                                <span th:case="'FRIDAY'">Sexta-feira</span>
+                                <span th:case="'SATURDAY'">Sábado</span>
+                                <span th:case="'SUNDAY'">Domingo</span>
 
                             </span>
 
                         </div>
 
-
-                        <!-- Horario -->
-
+                        <!-- Horário -->
                         <div class="info-ca">
 
                             <i class="material-icons blue-text">
@@ -461,23 +355,18 @@
 
                         </div>
 
-
                         <!-- Sala -->
-
                         <div class="info-ca">
 
                             <i class="material-icons blue-text">
                                 location_on
                             </i>
 
-                            <span th:text="${ca.sala.nome}">
-                            </span>
+                            <span th:text="${ca.sala.nome}"></span>
 
                         </div>
 
-
                         <!-- Alunos inscritos em CAs ativos -->
-
                         <div th:if="${ca.ativo}">
 
                             <div class="info-ca">
@@ -500,9 +389,7 @@
 
                         </div>
 
-
                         <!-- Limite de alunos para CAs inativos -->
-
                         <div th:unless="${ca.ativo}"
                              class="info-ca">
 
@@ -519,127 +406,103 @@
 
                     </div>
 
-<!-- Cancelamento de ocorrencia -->
+                    <!-- Cancelamento de ocorrência -->
+                    <div th:if="${ca.ativo}"
+                         style="padding: 16px 24px;
+                                border-top: 1px solid #eeeeee;">
 
-<div th:if="${ca.ativo}"
-     style="padding: 16px 24px;
-            border-top: 1px solid #eeeeee;">
+                        <h6 class="red-text text-darken-2"
+                            style="font-weight: 600;">
 
-    <h6 class="red-text text-darken-2"
-        style="font-weight: 600;">
+                            <i class="material-icons left">
+                                event_busy
+                            </i>
 
-        <i class="material-icons left">
-            event_busy
-        </i>
+                            Cancelar ocorrência
 
-        Cancelar ocorrência
+                        </h6>
 
-    </h6>
+                        <p class="grey-text text-darken-2"
+                           style="margin-bottom: 15px;">
 
+                            Cancele um atendimento específico sem
+                            desativar este CA semanal.
 
-    <p class="grey-text text-darken-2"
-       style="margin-bottom: 15px;">
+                        </p>
 
-        Cancele um atendimento específico sem
-        desativar este CA semanal.
+                        <!-- Aviso de ocorrência cancelada -->
+                        <div th:if="${ocorrenciasCanceladas[ca.id]}"
+                             class="red lighten-5 red-text text-darken-2"
+                             style="padding: 12px;
+                                    border-radius: 6px;
+                                    margin-bottom: 15px;">
 
-    </p>
+                            <strong>Próxima ocorrência cancelada:</strong>
 
+                            <span th:text="${#temporals.format(
+                                    proximasDatas[ca.id], 'dd/MM/yyyy')}">
+                            </span>
 
-    <!-- Aviso de ocorrencia cancelada -->
+                        </div>
 
-    <div th:if="${ocorrenciasCanceladas[ca.id]}"
-         class="red lighten-5 red-text text-darken-2"
-         style="padding: 12px;
-                border-radius: 6px;
-                margin-bottom: 15px;">
+                        <!-- Formulário de cancelamento -->
+                        <form th:action="@{/meus-cas/{id}/cancelar-ocorrencia(id=${ca.id})}"
+                              method="post"
+                              onsubmit="return confirm('Deseja realmente cancelar esta ocorrência? Todas as inscrições confirmadas para esta data serão canceladas.');">
 
-        <strong>Próxima ocorrência cancelada:</strong>
+                            <label th:for="${'dataCancelamento-' + ca.id}">
+                                Data da ocorrência
+                            </label>
 
-        <span th:text="${#temporals.format(
-                proximasDatas[ca.id], 'dd/MM/yyyy')}">
-        </span>
+                            <input type="date"
+                                   th:id="${'dataCancelamento-' + ca.id}"
+                                   name="dataAtendimento"
+                                   th:min="${dataMinimaCancelamento}"
+                                   th:value="${proximasDatas[ca.id] != null
+                                       and !proximasDatas[ca.id].isBefore(dataMinimaCancelamento)
+                                       and !ocorrenciasCanceladas[ca.id]
+                                       ? proximasDatas[ca.id] : ''}"
+                                   required>
 
-    </div>
+                            <p class="grey-text text-darken-1"
+                               style="font-size: 0.85rem;
+                                      margin-bottom: 15px;">
 
+                                O cancelamento deve ser realizado até
+                                as 17h do dia anterior ao atendimento.
 
-    <!-- Formulario -->
+                            </p>
 
-    <form th:action="@{/meus-cas/{id}/cancelar-ocorrencia(id=${ca.id})}"
-          method="post"
-          onsubmit="return confirm('Deseja realmente cancelar esta ocorrência? Todas as inscrições confirmadas para esta data serão canceladas.');">
+                            <button type="submit"
+                                    class="btn red darken-2 waves-effect waves-light"
+                                    style="width: 100%;">
 
+                                <i class="material-icons left">
+                                    event_busy
+                                </i>
 
-        <!-- Data do atendimento -->
+                                Cancelar ocorrência
 
-        <label th:for="${'dataCancelamento-' + ca.id}">
+                            </button>
 
-            Data da ocorrência
+                        </form>
 
-        </label>
+                    </div>
 
-        <input type="date"
-               th:id="${'dataCancelamento-' + ca.id}"
-               name="dataAtendimento"
-               th:min="${dataMinimaCancelamento}"
-               th:value="${proximasDatas[ca.id] != null
-                   and !proximasDatas[ca.id].isBefore(dataMinimaCancelamento)
-                   and !ocorrenciasCanceladas[ca.id]
-                   ? proximasDatas[ca.id] : ''}"
-               required>
-
-
-        <!-- Informacao sobre o prazo -->
-
-        <p class="grey-text text-darken-1"
-           style="font-size: 0.85rem;
-                  margin-bottom: 15px;">
-
-            O cancelamento deve ser realizado até
-            as 17h do dia anterior ao atendimento.
-
-        </p>
-
-
-        <!-- Botao cancelar -->
-
-        <button type="submit"
-                class="btn red darken-2 waves-effect waves-light"
-                style="width: 100%;">
-
-            <i class="material-icons left">
-                event_busy
-            </i>
-
-            Cancelar ocorrência
-
-        </button>
-
-    </form>
-
-</div>
-                    <!-- Botoes de gerenciamento -->
-
+                    <!-- Botões de gerenciamento -->
                     <div class="card-action"
                          style="display: flex; flex-wrap: wrap; gap: 8px;">
 
-
-                        <!-- Botao editar -->
-
+                        <!-- Editar CA -->
                         <a th:href="@{/meus-cas/{id}/editar(id=${ca.id})}"
                            class="btn waves-effect waves-light blue darken-2">
 
-                            <i class="material-icons left">
-                                edit
-                            </i>
-
+                            <i class="material-icons left">edit</i>
                             Editar
 
                         </a>
 
-
-                        <!-- Botao desativar -->
-
+                        <!-- Desativar CA -->
                         <form th:if="${ca.ativo}"
                               th:action="@{/meus-cas/{id}/alterar-status(id=${ca.id})}"
                               method="post"
@@ -652,19 +515,14 @@
                             <button type="submit"
                                     class="btn waves-effect waves-light orange darken-2">
 
-                                <i class="material-icons left">
-                                    block
-                                </i>
-
+                                <i class="material-icons left">block</i>
                                 Desativar
 
                             </button>
 
                         </form>
 
-
-                        <!-- Botao reativar -->
-
+                        <!-- Reativar CA -->
                         <form th:unless="${ca.ativo}"
                               th:action="@{/meus-cas/{id}/alterar-status(id=${ca.id})}"
                               method="post">
@@ -676,19 +534,14 @@
                             <button type="submit"
                                     class="btn waves-effect waves-light green darken-2">
 
-                                <i class="material-icons left">
-                                    check_circle
-                                </i>
-
+                                <i class="material-icons left">check_circle</i>
                                 Reativar
 
                             </button>
 
                         </form>
 
-
-                        <!-- Botao excluir -->
-
+                        <!-- Excluir CA -->
                         <form th:action="@{/meus-cas/{id}/excluir(id=${ca.id})}"
                               method="post"
                               onsubmit="return confirm('Tem certeza que deseja excluir este CA? Esta ação não poderá ser desfeita.');">
@@ -696,10 +549,7 @@
                             <button type="submit"
                                     class="btn waves-effect waves-light red darken-2">
 
-                                <i class="material-icons left">
-                                    delete
-                                </i>
-
+                                <i class="material-icons left">delete</i>
                                 Excluir
 
                             </button>
@@ -716,60 +566,40 @@
 
     </main>
 
-
-    <!-- Rodape -->
-
+    <!-- Rodapé -->
     <div th:replace="~{fragments/commons :: rodape}"></div>
 
+    <!-- JavaScript do Materialize -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/materialize/1.0.0/js/materialize.min.js"></script>
 
-    <!-- Materialize JavaScript -->
-
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/materialize/1.0.0/js/materialize.min.js">
-    </script>
-
-
-    <!-- Consulta dinamica de salas -->
-
+    <!-- Consulta dinâmica de salas -->
     <script>
-
         document.addEventListener('DOMContentLoaded', function () {
 
             M.FormSelect.init(document.querySelectorAll('select'));
 
             const diaSemana = document.getElementById('diaSemana');
-
             const horaInicio = document.getElementById('horaInicio');
-
             const horaFim = document.getElementById('horaFim');
-
             const salaSelect = document.getElementById('salaId');
-
             const mensagem = document.getElementById('mensagemSalas');
-
             const btnSalvar = document.getElementById('btnSalvarCA');
 
             let consultaAtual = 0;
 
-
             // Atualizar componente visual do Materialize
-
             function atualizarSelect() {
 
                 const instancia = M.FormSelect.getInstance(salaSelect);
 
                 if (instancia) {
-
                     instancia.destroy();
-
                 }
 
                 M.FormSelect.init(salaSelect);
-
             }
 
-
-            // Limpar as opcoes do campo de salas
-
+            // Limpar as opções do campo de salas
             function limparSalas(texto) {
 
                 salaSelect.innerHTML = '';
@@ -777,22 +607,16 @@
                 const opcao = new Option(texto, '');
 
                 opcao.disabled = true;
-
                 opcao.selected = true;
 
                 salaSelect.add(opcao);
-
                 salaSelect.disabled = true;
-
                 btnSalvar.disabled = true;
 
                 atualizarSelect();
-
             }
 
-
-            // Consultar salas disponiveis no backend
-
+            // Consultar salas disponíveis no backend
             async function buscarSalas() {
 
                 const numeroConsulta = ++consultaAtual;
@@ -804,14 +628,10 @@
                 delete salaSelect.dataset.salaAtual;
 
                 const dia = diaSemana.value;
-
                 const inicio = horaInicio.value;
-
                 const fim = horaFim.value;
 
-
                 // Verificar preenchimento dos campos
-
                 if (!dia || !inicio || !fim) {
 
                     limparSalas('Selecione o dia e os horários');
@@ -820,12 +640,9 @@
                             'Informe o dia e os horários do CA.';
 
                     return;
-
                 }
 
-
-                // Verificar se o horario e valido
-
+                // Verificar se o horário é válido
                 if (fim <= inicio) {
 
                     limparSalas('Horário inválido');
@@ -834,78 +651,49 @@
                             'O horário final deve ser posterior ao inicial.';
 
                     return;
-
                 }
-
 
                 limparSalas('Buscando salas...');
 
                 mensagem.textContent =
                         'Consultando disponibilidade...';
 
-
-                // Montar os parametros da requisicao
-
+                // Montar os parâmetros da requisição
                 const parametros = new URLSearchParams({
-
                     diaSemana: dia,
-
                     horaInicio: inicio,
-
                     horaFim: fim
-
                 });
 
-
-                // Caso esteja editando um CA
-
+                // Identificar o CA em caso de edição
                 if (salaSelect.dataset.caId) {
 
                     parametros.set(
-
                         'caId',
-
                         salaSelect.dataset.caId
-
                     );
-
                 }
-
 
                 try {
 
                     const resposta = await fetch(
-
                         salaSelect.dataset.url
-
                         + '?'
-
                         + parametros.toString()
-
                     );
 
-
                     if (!resposta.ok) {
-
                         throw new Error('Erro na consulta');
-
                     }
-
 
                     const salas = await resposta.json();
 
-
                     // Ignorar respostas de consultas antigas
-
                     if (numeroConsulta !== consultaAtual) {
-
                         return;
-
                     }
 
-
-                    // Verificar se existem salas disponiveis
-
+                    // Verificar se existem salas disponíveis
                     if (salas.length === 0) {
 
                         limparSalas('Nenhuma sala disponível');
@@ -914,53 +702,37 @@
                                 'Nenhuma sala disponível neste horário.';
 
                         return;
-
                     }
 
-
                     // Preencher campo de salas
-
                     salaSelect.innerHTML = '';
 
                     const opcaoInicial =
                             new Option('Selecione uma sala', '');
 
                     opcaoInicial.disabled = true;
-
                     opcaoInicial.selected = true;
 
                     salaSelect.add(opcaoInicial);
 
-
                     salas.forEach(function (sala) {
 
                         salaSelect.add(
-
                             new Option(sala.nome, sala.id)
-
                         );
 
                     });
 
-
                     salaSelect.disabled = false;
 
-
-                    // Preservar a sala anterior se ainda disponivel
-
+                    // Preservar a sala anterior se ainda disponível
                     const salaAindaDisponivel = salas.some(
-
                         sala => String(sala.id) === salaAnterior
-
                     );
 
-
                     if (salaAindaDisponivel) {
-
                         salaSelect.value = salaAnterior;
-
                     }
-
 
                     mensagem.textContent =
                             salas.length + ' sala(s) disponível(is).';
@@ -969,13 +741,10 @@
 
                     atualizarSelect();
 
-
                 } catch (erro) {
 
                     if (numeroConsulta !== consultaAtual) {
-
                         return;
-
                     }
 
                     limparSalas('Erro ao consultar salas');
@@ -984,34 +753,22 @@
                             'Não foi possível consultar as salas.';
 
                     console.error(erro);
-
                 }
-
             }
 
-
-            // Detectar alteracoes nos campos
-
+            // Detectar alterações nos campos
             diaSemana.addEventListener('change', buscarSalas);
-
             horaInicio.addEventListener('change', buscarSalas);
-
             horaFim.addEventListener('change', buscarSalas);
 
-
             salaSelect.addEventListener('change', function () {
-
                 btnSalvar.disabled = !salaSelect.value;
-
             });
 
-
-            // Consultar ao carregar a pagina
-
+            // Consultar ao carregar a página
             buscarSalas();
 
         });
-
     </script>
 
 </body>
