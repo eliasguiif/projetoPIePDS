@@ -1,78 +1,57 @@
 package com.example.repositories;
 
 import java.time.DayOfWeek;
-
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.util.List;
 import java.util.Optional;
 
+import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
-import java.time.LocalDate;
-import org.springframework.data.jpa.repository.Query;
-import org.springframework.data.repository.query.Param;
-import jakarta.persistence.LockModeType;
-
-import java.time.LocalTime;
-import java.util.List;
-
-import org.springframework.data.jpa.repository.JpaRepository;
 
 import com.example.models.CentroAprendizagem;
+
+import jakarta.persistence.LockModeType;
 
 public interface CentroAprendizagemRepository
         extends JpaRepository<CentroAprendizagem, Long> {
 
-    // Buscar todos os CAs de um responsavel
-
+    // Buscar CAs por responsável
     List<CentroAprendizagem> findByResponsavelId(Long responsavelId);
 
-
-    // Buscar todos os CAs ativos
-
+    // Buscar CAs ativos
     List<CentroAprendizagem> findByAtivoTrue();
 
-
-    // Buscar CAs ativos de uma determinada disciplina
-
+    // Buscar CAs ativos por disciplina
     List<CentroAprendizagem> findByDisciplinaIdAndAtivoTrue(
             Long disciplinaId);
 
-
-    // Buscar CAs ativos de um determinado dia
-
+    // Buscar CAs ativos por dia da semana
     List<CentroAprendizagem> findByDiaSemanaAndAtivoTrue(
             DayOfWeek diaSemana);
 
+    // Verificar vínculos com salas e disciplinas
+    boolean existsBySalaId(Long salaId);
 
-    // Verificar conflito de horario em uma sala
+    boolean existsByDisciplinaId(Long disciplinaId);
 
+    // Verificar conflito de horário da sala
     boolean existsBySalaIdAndDiaSemanaAndAtivoTrueAndHoraInicioLessThanAndHoraFimGreaterThan(
             Long salaId,
             DayOfWeek diaSemana,
             LocalTime horaFim,
             LocalTime horaInicio);
 
-
-    // Verificar conflito de horario do responsavel
-
+    // Verificar conflito de horário do responsável
     boolean existsByResponsavelIdAndDiaSemanaAndAtivoTrueAndHoraInicioLessThanAndHoraFimGreaterThan(
             Long responsavelId,
             DayOfWeek diaSemana,
             LocalTime horaFim,
             LocalTime horaInicio);
 
-
-    // Verificar se uma sala possui CAs vinculados
-
-    boolean existsBySalaId(Long salaId);
-
-
-    // Verificar se uma disciplina possui CAs vinculados
-
-    boolean existsByDisciplinaId(Long disciplinaId);
-
- // Verificar conflito de sala durante a edicao
-
+    // Verificar conflito de sala durante a edição
     boolean existsBySalaIdAndDiaSemanaAndAtivoTrueAndHoraInicioLessThanAndHoraFimGreaterThanAndIdNot(
             Long salaId,
             DayOfWeek diaSemana,
@@ -80,23 +59,21 @@ public interface CentroAprendizagemRepository
             LocalTime horaInicio,
             Long id);
 
-
-    // Verificar conflito do responsavel durante a edicao
-
+    // Verificar conflito do responsável durante a edição
     boolean existsByResponsavelIdAndDiaSemanaAndAtivoTrueAndHoraInicioLessThanAndHoraFimGreaterThanAndIdNot(
             Long responsavelId,
             DayOfWeek diaSemana,
             LocalTime horaFim,
             LocalTime horaInicio,
             Long id);
- // Buscar CA com bloqueio durante a inscricao
 
+    // Buscar CA com bloqueio
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("SELECT ca FROM CentroAprendizagem ca WHERE ca.id = :id")
     Optional<CentroAprendizagem> buscarParaInscricao(
             @Param("id") Long id);
- // Verificar conflito de sala em uma data especifica
 
+    // Verificar conflitos de sala em uma data específica
     @Query("""
         SELECT COUNT(ca)
         FROM CentroAprendizagem ca
@@ -113,21 +90,13 @@ public interface CentroAprendizagemRepository
         )
         """)
     long contarConflitosSalaNaData(
-
             @Param("salaId") Long salaId,
-
             @Param("diaSemana") DayOfWeek diaSemana,
-
             @Param("horaFim") LocalTime horaFim,
-
             @Param("horaInicio") LocalTime horaInicio,
-
             @Param("dataAtendimento") LocalDate dataAtendimento);
 
-
-
-    // Verificar conflito de professor em uma data especifica
-
+    // Verificar conflitos do professor em uma data específica
     @Query("""
         SELECT COUNT(ca)
         FROM CentroAprendizagem ca
@@ -144,14 +113,9 @@ public interface CentroAprendizagemRepository
         )
         """)
     long contarConflitosProfessorNaData(
-
             @Param("responsavelId") Long responsavelId,
-
             @Param("diaSemana") DayOfWeek diaSemana,
-
             @Param("horaFim") LocalTime horaFim,
-
             @Param("horaInicio") LocalTime horaInicio,
-
             @Param("dataAtendimento") LocalDate dataAtendimento);
 }

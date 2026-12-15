@@ -1,24 +1,26 @@
 package com.example.controllers;
 
 import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.time.ZoneId;
-import java.util.List;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.servlet.mvc.support.RedirectAttributes;
-import java.util.Map;
+
 import java.util.HashMap;
-import com.example.models.Sala;
-import com.example.services.SolicitacaoCAService;
+import java.util.List;
+import java.util.Map;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import com.example.models.Sala;
 import com.example.models.SolicitacaoCA;
 import com.example.models.StatusSolicitacao;
 import com.example.models.Usuario;
@@ -26,12 +28,18 @@ import com.example.models.Usuario;
 import com.example.repositories.SolicitacaoCARepository;
 import com.example.repositories.UsuarioRepository;
 
+import com.example.services.SolicitacaoCAService;
 
 @Controller
 @RequestMapping("/solicitacoes")
 @PreAuthorize("hasAnyRole('PROFESSOR', 'ADMIN')")
 public class SolicitacoesController {
 
+    private static final ZoneId FUSO_HORARIO =
+            ZoneId.of("America/Fortaleza");
+
+    private static final LocalTime HORARIO_LIMITE =
+            LocalTime.of(17, 0);
 
     @Autowired
     private SolicitacaoCARepository solicitacaoCARepository;
@@ -42,286 +50,186 @@ public class SolicitacoesController {
     @Autowired
     private SolicitacaoCAService solicitacaoCAService;
 
+    // Listar solicitações e atendimentos assumidos
     @GetMapping
     public String listarSolicitacoes(
             Model model,
             Authentication authentication) {
 
-
-        // Identificar o usuario conectado
-
         Usuario usuario = usuarioRepository
                 .findByMatricula(authentication.getName());
 
-
         if (usuario == null) {
-
             return "redirect:/";
-
         }
 
+        LocalDateTime agora = LocalDateTime.now(FUSO_HORARIO);
 
-
-        // Verificar se o usuario e administrador
-
-        boolean isAdmin = authentication
-                .getAuthorities()
-                .stream()
-                .anyMatch(autoridade ->
-                        autoridade.getAuthority()
-                                .equals("ROLE_ADMIN"));
-
-
-
-        // Data e horario atual
-
-        LocalDateTime agora = LocalDateTime.now(
-                ZoneId.of("America/Fortaleza"));
-
-
-
-        // Buscar solicitacoes pendentes
-
-        List<SolicitacaoCA> pendentes =
-                solicitacaoCARepository
+        // Buscar solicitações pendentes disponíveis
+        List<SolicitacaoCA> pendentes = solicitacaoCARepository
                 .findByStatusOrderByDataSolicitacaoAsc(
-                        StatusSolicitacao.PENDENTE);
-
-
-
-        // Exibir somente solicitacoes que ainda
-        // podem ser atendidas
-
-        pendentes = pendentes.stream()
-
+                        StatusSolicitacao.PENDENTE)
+                .stream()
                 .filter(solicitacao -> agora.isBefore(
                         solicitacao.getDataAtendimento()
-                        .atTime(solicitacao.getHoraInicio())))
-
+                                .atTime(solicitacao.getHoraInicio())))
                 .filter(solicitacao ->
                         solicitacao.getDisciplina().isAtivo())
-
                 .toList();
 
-
-
-        // Buscar atendimentos assumidos pelo usuario
-
-        List<SolicitacaoCA> assumidos =
-                solicitacaoCARepository
+        // Buscar atendimentos assumidos ainda não encerrados
+        List<SolicitacaoCA> assumidos = solicitacaoCARepository
                 .findByResponsavelIdOrderByDataAtendimentoAsc(
-                        usuario.getId());
-
-
-
-        // Exibir somente atendimentos aceitos
-        // que ainda nao terminaram
-
-        assumidos = assumidos.stream()
-
+                        usuario.getId())
+                .stream()
                 .filter(solicitacao ->
-                        solicitacao.getStatus()
-                        == StatusSolicitacao.ACEITA)
-
+                        solicitacao.getStatus() == StatusSolicitacao.ACEITA)
                 .filter(solicitacao -> agora.isBefore(
                         solicitacao.getDataAtendimento()
-                        .atTime(solicitacao.getHoraFim())))
-
+                                .atTime(solicitacao.getHoraFim())))
                 .toList();
 
-
-     // Verificar quais atendimentos podem ser cancelados
-
+        // Verificar prazo de cancelamento
         Map<Long, Boolean> podeCancelarAtendimento = new HashMap<>();
 
         for (SolicitacaoCA solicitacao : assumidos) {
 
-            LocalDateTime prazoCancelamento = solicitacao
-                    .getDataAtendimento()
+            LocalDateTime prazo = solicitacao.getDataAtendimento()
                     .minusDays(1)
-                    .atTime(17, 0);
+                    .atTime(HORARIO_LIMITE);
 
             podeCancelarAtendimento.put(
                     solicitacao.getId(),
-                    !agora.isAfter(prazoCancelamento));
-
+                    !agora.isAfter(prazo));
         }
 
-        model.addAttribute(
-                "podeCancelarAtendimento",
-                podeCancelarAtendimento);
-        // Enviar informacoes para o HTML
-
         model.addAttribute("pendentes", pendentes);
-
         model.addAttribute("assumidos", assumidos);
-
         model.addAttribute("totalPendentes", pendentes.size());
-
         model.addAttribute("totalAssumidos", assumidos.size());
-
-        model.addAttribute("isAdmin", isAdmin);
-
+        model.addAttribute("podeCancelarAtendimento",
+                podeCancelarAtendimento);
+        model.addAttribute("isAdmin", isAdmin(authentication));
 
         return "solicitacoes/index";
-
     }
- // Abrir pagina de aprovacao
 
+    // Exibir formulário de aprovação
     @GetMapping("/{id}/aceitar")
     public String formularioAceitar(
-
             @PathVariable Long id,
-
             Model model,
-
             RedirectAttributes redirectAttributes) {
 
-
         try {
-
-            SolicitacaoCA solicitacao =
-                    solicitacaoCARepository
+            SolicitacaoCA solicitacao = solicitacaoCARepository
                     .findById(id)
-                    .orElseThrow(() ->
-                            new IllegalArgumentException(
-                                    "Solicitação não encontrada."));
+                    .orElseThrow(() -> new IllegalArgumentException(
+                            "Solicitação não encontrada."));
 
-
-            List<Sala> salas =
-                    solicitacaoCAService
+            List<Sala> salas = solicitacaoCAService
                     .buscarSalasDisponiveis(id);
 
-
-            model.addAttribute(
-                    "solicitacao", solicitacao);
-
-            model.addAttribute(
-                    "salas", salas);
-
+            model.addAttribute("solicitacao", solicitacao);
+            model.addAttribute("salas", salas);
 
             return "solicitacoes/aceitar";
-
 
         } catch (IllegalArgumentException e) {
 
             redirectAttributes.addFlashAttribute(
                     "erro", e.getMessage());
 
-
             return "redirect:/solicitacoes";
         }
-        }
-     // Confirmar aprovacao da solicitacao
-
-        @PostMapping("/{id}/aceitar")
-        public String aceitarSolicitacao(
-
-                @PathVariable Long id,
-
-                @RequestParam Long salaId,
-
-                Authentication authentication,
-
-                RedirectAttributes redirectAttributes) {
-
-
-            try {
-
-                solicitacaoCAService.aceitar(
-
-                        id,
-
-                        salaId,
-
-                        authentication.getName());
-
-
-                redirectAttributes.addFlashAttribute(
-                        "mensagem",
-                        "Solicitação aceita com sucesso!");
-
-
-                return "redirect:/solicitacoes";
-
-
-            } catch (IllegalArgumentException e) {
-
-                redirectAttributes.addFlashAttribute(
-                        "erro",
-                        e.getMessage());
-
-
-                return "redirect:/solicitacoes/" + id + "/aceitar";
-
-            }
-
-        
     }
-        @PostMapping("/{id}/recusar")
-        @PreAuthorize("hasRole('ADMIN')")
-        public String recusarSolicitacao(
-                @PathVariable Long id,
-                RedirectAttributes redirectAttributes) {
 
-            try {
+    // Aceitar solicitação
+    @PostMapping("/{id}/aceitar")
+    public String aceitarSolicitacao(
+            @PathVariable Long id,
+            @RequestParam Long salaId,
+            Authentication authentication,
+            RedirectAttributes redirectAttributes) {
 
-                solicitacaoCAService.recusar(id);
+        try {
+            solicitacaoCAService.aceitar(
+                    id,
+                    salaId,
+                    authentication.getName());
 
-                redirectAttributes.addFlashAttribute(
-                        "mensagem",
-                        "Solicitação recusada com sucesso.");
-
-            } catch (IllegalArgumentException e) {
-
-                redirectAttributes.addFlashAttribute(
-                        "erro",
-                        e.getMessage());
-
-            }
+            redirectAttributes.addFlashAttribute(
+                    "mensagem",
+                    "Solicitação aceita com sucesso!");
 
             return "redirect:/solicitacoes";
 
+        } catch (IllegalArgumentException e) {
+
+            redirectAttributes.addFlashAttribute(
+                    "erro", e.getMessage());
+
+            return "redirect:/solicitacoes/" + id + "/aceitar";
         }
-        @PostMapping("/{id}/cancelar")
-        @PreAuthorize("hasAnyRole('PROFESSOR', 'ADMIN')")
-        public String cancelarAtendimento(
+    }
 
-                @PathVariable Long id,
+    // Recusar solicitação (exclusivo do administrador)
+    @PostMapping("/{id}/recusar")
+    @PreAuthorize("hasRole('ADMIN')")
+    public String recusarSolicitacao(
+            @PathVariable Long id,
+            RedirectAttributes redirectAttributes) {
 
-                Authentication authentication,
+        try {
+            solicitacaoCAService.recusar(id);
 
-                RedirectAttributes redirectAttributes) {
+            redirectAttributes.addFlashAttribute(
+                    "mensagem",
+                    "Solicitação recusada com sucesso.");
 
-            try {
+        } catch (IllegalArgumentException e) {
 
-                boolean isAdmin = authentication
-                        .getAuthorities()
-                        .stream()
-                        .anyMatch(autoridade ->
-                                autoridade.getAuthority()
-                                        .equals("ROLE_ADMIN"));
-
-
-                solicitacaoCAService.cancelarAtendimento(
-                        id,
-                        authentication.getName(),
-                        isAdmin);
-
-
-                redirectAttributes.addFlashAttribute(
-                        "mensagem",
-                        "Atendimento cancelado. A solicitação voltou para pendente.");
-
-            } catch (IllegalArgumentException e) {
-
-                redirectAttributes.addFlashAttribute(
-                        "erro",
-                        e.getMessage());
-
-            }
-
-            return "redirect:/solicitacoes";
-
+            redirectAttributes.addFlashAttribute(
+                    "erro", e.getMessage());
         }
+
+        return "redirect:/solicitacoes";
+    }
+
+    // Cancelar atendimento e retornar solicitação para pendente
+    @PostMapping("/{id}/cancelar")
+    @PreAuthorize("hasAnyRole('PROFESSOR', 'ADMIN')")
+    public String cancelarAtendimento(
+            @PathVariable Long id,
+            Authentication authentication,
+            RedirectAttributes redirectAttributes) {
+
+        try {
+            solicitacaoCAService.cancelarAtendimento(
+                    id,
+                    authentication.getName(),
+                    isAdmin(authentication));
+
+            redirectAttributes.addFlashAttribute(
+                    "mensagem",
+                    "Atendimento cancelado. "
+                    + "A solicitação voltou para pendente.");
+
+        } catch (IllegalArgumentException e) {
+
+            redirectAttributes.addFlashAttribute(
+                    "erro", e.getMessage());
+        }
+
+        return "redirect:/solicitacoes";
+    }
+
+    // Verificar se o usuário é administrador
+    private boolean isAdmin(Authentication authentication) {
+
+        return authentication.getAuthorities()
+                .stream()
+                .anyMatch(autoridade ->
+                        "ROLE_ADMIN".equals(autoridade.getAuthority()));
+    }
 }

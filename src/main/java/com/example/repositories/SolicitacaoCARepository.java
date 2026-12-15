@@ -18,36 +18,22 @@ import jakarta.persistence.LockModeType;
 public interface SolicitacaoCARepository
         extends JpaRepository<SolicitacaoCA, Long> {
 
+    // Buscar solicitações do aluno
+    List<SolicitacaoCA> findByAlunoIdOrderByDataSolicitacaoDesc(
+            Long alunoId);
 
-    // Buscar todas as solicitacoes de um aluno
+    // Buscar solicitações por status
+    List<SolicitacaoCA> findByStatusOrderByDataSolicitacaoAsc(
+            StatusSolicitacao status);
 
-    List<SolicitacaoCA>
-        findByAlunoIdOrderByDataSolicitacaoDesc(
-                Long alunoId);
+    // Buscar atendimentos do responsável
+    List<SolicitacaoCA> findByResponsavelIdOrderByDataAtendimentoAsc(
+            Long responsavelId);
 
+    // Listar todas as solicitações
+    List<SolicitacaoCA> findAllByOrderByDataSolicitacaoDesc();
 
-    // Buscar solicitacoes por status
-
-    List<SolicitacaoCA>
-        findByStatusOrderByDataSolicitacaoAsc(
-                StatusSolicitacao status);
-
-
-    // Buscar atendimentos de um professor
-
-    List<SolicitacaoCA>
-        findByResponsavelIdOrderByDataAtendimentoAsc(
-                Long responsavelId);
-
-
-    // Buscar todas as solicitacoes
-
-    List<SolicitacaoCA>
-        findAllByOrderByDataSolicitacaoDesc();
-
-
-    // Verificar conflitos de horario do aluno
-
+    // Verificar conflitos de horário do aluno
     boolean existsByAlunoIdAndDataAtendimentoAndStatusAndHoraInicioLessThanAndHoraFimGreaterThan(
             Long alunoId,
             LocalDate dataAtendimento,
@@ -55,9 +41,7 @@ public interface SolicitacaoCARepository
             LocalTime horaFim,
             LocalTime horaInicio);
 
-
-    // Verificar conflitos de horario do professor
-
+    // Verificar conflitos de horário do responsável
     boolean existsByResponsavelIdAndDataAtendimentoAndStatusAndHoraInicioLessThanAndHoraFimGreaterThan(
             Long responsavelId,
             LocalDate dataAtendimento,
@@ -65,9 +49,7 @@ public interface SolicitacaoCARepository
             LocalTime horaFim,
             LocalTime horaInicio);
 
-
-    // Verificar conflitos de horario da sala
-
+    // Verificar conflitos de horário da sala
     boolean existsBySalaIdAndDataAtendimentoAndStatusAndHoraInicioLessThanAndHoraFimGreaterThan(
             Long salaId,
             LocalDate dataAtendimento,
@@ -75,46 +57,32 @@ public interface SolicitacaoCARepository
             LocalTime horaFim,
             LocalTime horaInicio);
 
-
-    // Verificar se a disciplina possui solicitacoes vinculadas
-
+    // Verificar vínculos com disciplinas e salas
     boolean existsByDisciplinaId(Long disciplinaId);
-
-
-    // Verificar se a sala possui solicitacoes vinculadas
 
     boolean existsBySalaId(Long salaId);
 
+    // Buscar atendimentos da sala a partir de uma data
+    List<SolicitacaoCA> findBySalaIdAndStatusAndDataAtendimentoGreaterThanEqual(
+            Long salaId,
+            StatusSolicitacao status,
+            LocalDate dataAtendimento);
 
-    // Bloquear a solicitacao durante uma alteracao
+    // Buscar atendimentos do responsável a partir de uma data
+    List<SolicitacaoCA> findByResponsavelIdAndStatusAndDataAtendimentoGreaterThanEqual(
+            Long responsavelId,
+            StatusSolicitacao status,
+            LocalDate dataAtendimento);
 
+    // Buscar atendimentos da disciplina a partir de uma data
+    List<SolicitacaoCA> findByDisciplinaIdAndStatusAndDataAtendimentoGreaterThanEqual(
+            Long disciplinaId,
+            StatusSolicitacao status,
+            LocalDate dataAtendimento);
+
+    // Buscar solicitação com bloqueio
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("SELECT s FROM SolicitacaoCA s WHERE s.id = :id")
     Optional<SolicitacaoCA> buscarParaAlteracao(
             @Param("id") Long id);
- // Buscar atendimentos futuros de uma sala
-
-    List<SolicitacaoCA>
-        findBySalaIdAndStatusAndDataAtendimentoGreaterThanEqual(
-                Long salaId,
-                StatusSolicitacao status,
-                LocalDate dataAtendimento);
-
- // Verificar vinculos com salas e disciplinas
-
-    
-    // Buscar atendimentos futuros de um responsavel
-
-    List<SolicitacaoCA>
-        findByResponsavelIdAndStatusAndDataAtendimentoGreaterThanEqual(
-                Long responsavelId,
-                StatusSolicitacao status,
-                LocalDate dataAtendimento);
- // Buscar atendimentos futuros de uma disciplina
-
-    List<SolicitacaoCA>
-        findByDisciplinaIdAndStatusAndDataAtendimentoGreaterThanEqual(
-                Long disciplinaId,
-                StatusSolicitacao status,
-                LocalDate dataAtendimento);
 }

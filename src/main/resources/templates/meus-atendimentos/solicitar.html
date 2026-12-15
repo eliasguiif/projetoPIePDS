@@ -1,28 +1,22 @@
 <!DOCTYPE html>
-
 <html lang="pt-BR"
       xmlns:th="http://www.thymeleaf.org">
 
 <head>
-
     <meta charset="UTF-8">
-
     <meta name="viewport"
           content="width=device-width, initial-scale=1.0">
 
     <title>Solicitar atendimento</title>
 
-
+    <!-- Ícones e estilos do Materialize -->
     <link rel="stylesheet"
           href="https://cdnjs.cloudflare.com/ajax/libs/materialize/1.0.0/css/materialize.min.css">
 
-
-    <link href="https://fonts.googleapis.com/icon?family=Material+Icons"
-          rel="stylesheet">
-
+    <link rel="stylesheet"
+          href="https://fonts.googleapis.com/icon?family=Material+Icons">
 
     <style>
-
         .card-solicitacao {
             border-radius: 8px;
             padding: 30px;
@@ -51,51 +45,28 @@
         main {
             padding-bottom: 40px;
         }
-
     </style>
-
 </head>
-
 
 <body>
 
-
-    <!-- Cabecalho -->
-
+    <!-- Cabeçalho e menu -->
     <div th:replace="~{fragments/commons :: cabecalho}"></div>
-
-
-    <!-- Menu -->
-
     <div th:replace="~{fragments/commons :: menu}"></div>
-
 
     <main class="container">
 
-
-        <!-- Titulo -->
-
         <h4 class="blue-text text-darken-2 titulo-formulario">
-
-            <i class="material-icons small">
-                event_available
-            </i>
-
+            <i class="material-icons small">event_available</i>
             Solicitar atendimento
-
         </h4>
 
-
         <p class="grey-text text-darken-1">
-
             Preencha as informações abaixo para solicitar
             um novo Centro de Aprendizagem.
-
         </p>
 
-
         <!-- Mensagem de erro -->
-
         <div th:if="${erro}"
              class="card-panel red lighten-4 red-text text-darken-4">
 
@@ -103,102 +74,66 @@
 
         </div>
 
-
         <div class="card-panel card-solicitacao">
 
-
-            <!-- Aviso -->
-
-            <div class="blue lighten-5
-                        blue-text text-darken-3
-                        aviso-solicitacao">
+            <!-- Orientações sobre a solicitação -->
+            <div class="blue lighten-5 blue-text text-darken-3 aviso-solicitacao">
 
                 <strong>Como funciona?</strong>
 
                 <p>
-
                     Sua solicitação ficará disponível para
                     os professores do IFRN. Quando algum
                     professor aceitar, o atendimento será
                     confirmado e uma sala será definida.
-
                 </p>
 
                 <p>
-
                     As solicitações devem ser realizadas
                     até as 17h do dia anterior ao atendimento.
-
                 </p>
 
             </div>
 
-
-            <!-- Formulario -->
-
+            <!-- Formulário de solicitação -->
             <form th:action="@{/meus-atendimentos/solicitar}"
                   method="post"
                   id="formSolicitacao">
 
-
                 <!-- Disciplina -->
-
                 <div class="row">
-
                     <div class="input-field col s12">
 
-                        <i class="material-icons prefix">
-                            book
-                        </i>
-
+                        <i class="material-icons prefix">book</i>
 
                         <select name="disciplinaId"
                                 id="disciplinaId"
                                 required>
 
-
                             <option value=""
                                     disabled
                                     th:selected="${disciplinaSelecionada == null}">
-
                                 Selecione uma disciplina
-
                             </option>
-
 
                             <option th:each="disciplina : ${disciplinas}"
-
                                     th:value="${disciplina.id}"
-
                                     th:text="${disciplina.nome}"
-
                                     th:selected="${disciplina.id == disciplinaSelecionada}">
-
                             </option>
-
 
                         </select>
 
-
-                        <label for="disciplinaId">
-                            Disciplina
-                        </label>
+                        <label for="disciplinaId">Disciplina</label>
 
                     </div>
-
                 </div>
 
-
                 <!-- Data do atendimento -->
-
                 <div class="row">
-
                     <div class="input-field col s12">
 
-                        <i class="material-icons prefix">
-                            calendar_today
-                        </i>
-
+                        <i class="material-icons prefix">calendar_today</i>
 
                         <input type="date"
                                id="dataAtendimento"
@@ -207,32 +142,19 @@
                                th:value="${dataPreenchida}"
                                required>
 
-
-                        <label for="dataAtendimento"
-                               class="active">
-
+                        <label for="dataAtendimento" class="active">
                             Data desejada
-
                         </label>
 
                     </div>
-
                 </div>
 
-
-                <!-- Horarios -->
-
+                <!-- Horários do atendimento -->
                 <div class="row">
-
-
-                    <!-- Inicio -->
 
                     <div class="input-field col s12 m6">
 
-                        <i class="material-icons prefix">
-                            access_time
-                        </i>
-
+                        <i class="material-icons prefix">access_time</i>
 
                         <input type="time"
                                id="horaInicio"
@@ -240,25 +162,15 @@
                                th:value="${inicioPreenchido}"
                                required>
 
-
-                        <label for="horaInicio"
-                               class="active">
-
+                        <label for="horaInicio" class="active">
                             Horário de início
-
                         </label>
 
                     </div>
 
-
-                    <!-- Termino -->
-
                     <div class="input-field col s12 m6">
 
-                        <i class="material-icons prefix">
-                            access_time
-                        </i>
-
+                        <i class="material-icons prefix">access_time</i>
 
                         <input type="time"
                                id="horaFim"
@@ -266,29 +178,19 @@
                                th:value="${fimPreenchido}"
                                required>
 
-
-                        <label for="horaFim"
-                               class="active">
-
+                        <label for="horaFim" class="active">
                             Horário de término
-
                         </label>
 
                     </div>
 
                 </div>
 
-
-                <!-- Assunto -->
-
+                <!-- Assunto do atendimento -->
                 <div class="row">
-
                     <div class="input-field col s12">
 
-                        <i class="material-icons prefix">
-                            description
-                        </i>
-
+                        <i class="material-icons prefix">description</i>
 
                         <textarea id="assunto"
                                   name="assunto"
@@ -298,155 +200,84 @@
                                   th:text="${assuntoPreenchido}"
                                   required></textarea>
 
-
                         <label for="assunto">
-
                             Assunto do atendimento
-
                         </label>
 
-
                         <span class="helper-text">
-
                             Descreva suas dúvidas ou o conteúdo
                             que deseja estudar.
-
                         </span>
 
                     </div>
-
                 </div>
 
-
-                <!-- Botoes -->
-
+                <!-- Botões do formulário -->
                 <div class="botoes-formulario">
-
 
                     <a th:href="@{/meus-atendimentos}"
                        class="btn grey darken-1 waves-effect waves-light">
 
-                        <i class="material-icons left">
-                            arrow_back
-                        </i>
-
+                        <i class="material-icons left">arrow_back</i>
                         Voltar
 
                     </a>
 
-
                     <button type="submit"
                             class="btn blue darken-2 waves-effect waves-light">
 
-                        <i class="material-icons left">
-                            send
-                        </i>
-
+                        <i class="material-icons left">send</i>
                         Enviar solicitação
 
                     </button>
 
-
                 </div>
-
 
             </form>
 
-
         </div>
-
 
     </main>
 
-
-    <!-- Rodape -->
-
+    <!-- Rodapé -->
     <div th:replace="~{fragments/commons :: rodape}"></div>
 
-
-    <!-- Materialize JS -->
-
+    <!-- JavaScript do Materialize -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/materialize/1.0.0/js/materialize.min.js"></script>
 
-
     <script>
-
         document.addEventListener('DOMContentLoaded', function () {
 
+            const assunto = document.getElementById('assunto');
+            const horaInicio = document.getElementById('horaInicio');
+            const horaFim = document.getElementById('horaFim');
 
-            // Inicializar o select
-
-            M.FormSelect.init(
-                document.querySelectorAll('select')
-            );
-
-
-            // Inicializar contador de caracteres
-
-            M.CharacterCounter.init(
-                document.querySelectorAll('textarea')
-            );
-
-
-            // Atualizar labels dos campos
-
+            // Inicializar componentes do Materialize
+            M.FormSelect.init(document.querySelectorAll('select'));
+            M.CharacterCounter.init(assunto);
             M.updateTextFields();
+            M.textareaAutoResize(assunto);
 
-
-            // Ajustar o tamanho do textarea
-
-            M.textareaAutoResize(
-                document.getElementById('assunto')
-            );
-
-
-            // Validar horarios
-
-            const horaInicio =
-                document.getElementById('horaInicio');
-
-            const horaFim =
-                document.getElementById('horaFim');
-
-
+            // Validar o intervalo de horários
             function validarHorarios() {
-
                 horaFim.setCustomValidity('');
-
 
                 if (horaInicio.value &&
                     horaFim.value &&
                     horaFim.value <= horaInicio.value) {
 
-
                     horaFim.setCustomValidity(
                         'O horário de término deve ser posterior ao de início.'
                     );
-
                 }
-
             }
 
-
-            horaInicio.addEventListener(
-                'change',
-                validarHorarios
-            );
-
-
-            horaFim.addEventListener(
-                'change',
-                validarHorarios
-            );
-
+            horaInicio.addEventListener('change', validarHorarios);
+            horaFim.addEventListener('change', validarHorarios);
 
             validarHorarios();
-
-
         });
-
     </script>
-
 
 </body>
 

@@ -9,15 +9,13 @@ import com.example.models.Usuario;
 
 import jakarta.persistence.LockModeType;
 
-public interface UsuarioRepository
-        extends JpaRepository<Usuario, Long> {
+public interface UsuarioRepository extends JpaRepository<Usuario, Long> {
 
+    // Buscar usuário pela matrícula
     Usuario findByMatricula(String matricula);
 
-
+    // Buscar usuário com bloqueio para operações simultâneas
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("SELECT u FROM Usuario u WHERE u.matricula = :matricula")
-    Usuario buscarParaInscricao(
-            @Param("matricula") String matricula);
-
+    Usuario buscarParaInscricao(@Param("matricula") String matricula);
 }

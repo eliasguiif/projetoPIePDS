@@ -1,12 +1,9 @@
 <!DOCTYPE html>
-
 <html lang="pt-BR"
       xmlns:th="http://www.thymeleaf.org">
 
 <head>
-
     <meta charset="UTF-8">
-
     <meta name="viewport"
           content="width=device-width, initial-scale=1.0">
 
@@ -15,12 +12,11 @@
     <link rel="stylesheet"
           href="https://cdnjs.cloudflare.com/ajax/libs/materialize/1.0.0/css/materialize.min.css">
 
-    <link href="https://fonts.googleapis.com/icon?family=Material+Icons"
-          rel="stylesheet">
-
+    <link rel="stylesheet"
+          href="https://fonts.googleapis.com/icon?family=Material+Icons">
 
     <style>
-
+        /* Indicadores */
         .indicador {
             min-height: 155px;
             border-radius: 8px;
@@ -40,6 +36,7 @@
             margin-bottom: 20px;
         }
 
+        /* Cards das solicitações */
         .card-solicitacao {
             border-radius: 8px;
             overflow: hidden;
@@ -77,78 +74,72 @@
             margin-bottom: 8px;
         }
 
+        .data-solicitacao {
+            font-size: 12px;
+        }
+
         .mensagem-vazia {
             padding: 25px;
             border-radius: 8px;
         }
 
+        /* Cancelamento de atendimentos */
+        .informacoes-cancelamento {
+            padding: 12px;
+            border-radius: 6px;
+            margin-top: 15px;
+        }
+
+        .acoes-cancelamento {
+            margin-top: 15px;
+        }
+
+        .botao-cancelamento {
+            width: 100%;
+        }
+
+        .form-recusa {
+            display: inline-block;
+        }
+
         main {
             padding-bottom: 40px;
         }
-
     </style>
-
 </head>
-
 
 <body>
 
-
-    <!-- Cabecalho -->
-
+    <!-- Cabeçalho e menu -->
     <div th:replace="~{fragments/commons :: cabecalho}"></div>
-
-
-    <!-- Menu -->
-
     <div th:replace="~{fragments/commons :: menu}"></div>
-
 
     <main class="container">
 
-
-        <!-- Titulo -->
-
         <h4 class="blue-text text-darken-2">
-
             Solicitações de atendimento
-
         </h4>
 
-
         <p class="grey-text text-darken-1">
-
             Consulte as solicitações realizadas pelos alunos
             e acompanhe os atendimentos assumidos.
-
         </p>
 
-
-        <!-- Mensagens -->
-
+        <!-- Mensagens de retorno -->
         <div th:if="${mensagem}"
              class="card-panel green lighten-4 green-text text-darken-4">
-
             <span th:text="${mensagem}"></span>
-
         </div>
-
 
         <div th:if="${erro}"
              class="card-panel red lighten-4 red-text text-darken-4">
-
             <span th:text="${erro}"></span>
-
         </div>
 
-
         <!-- Indicadores -->
-
         <div class="row">
 
-
             <div class="col s12 m6">
-
                 <div class="card-panel center indicador">
 
                     <i class="material-icons medium blue-text">
@@ -157,20 +148,15 @@
 
                     <div class="numero-indicador blue-text text-darken-2"
                          th:text="${totalPendentes}">
-
                         0
-
                     </div>
 
                     <span>Solicitações pendentes</span>
 
                 </div>
-
             </div>
 
-
             <div class="col s12 m6">
-
                 <div class="card-panel center indicador">
 
                     <i class="material-icons medium green-text">
@@ -179,35 +165,21 @@
 
                     <div class="numero-indicador green-text text-darken-2"
                          th:text="${totalAssumidos}">
-
                         0
-
                     </div>
 
                     <span>Atendimentos assumidos</span>
 
                 </div>
-
             </div>
-
 
         </div>
 
-
-        <!-- Solicitacoes pendentes -->
-
+        <!-- Solicitações pendentes -->
         <h5 class="titulo-secao">
-
-            <i class="material-icons blue-text">
-                assignment
-            </i>
-
+            <i class="material-icons blue-text">assignment</i>
             Solicitações pendentes
-
         </h5>
-
-
-        <!-- Nenhuma solicitacao pendente -->
 
         <div th:if="${#lists.isEmpty(pendentes)}"
              class="card-panel center grey lighten-4 mensagem-vazia">
@@ -219,53 +191,33 @@
             <h6>Nenhuma solicitação pendente</h6>
 
             <p class="grey-text text-darken-1">
-
                 Novas solicitações dos alunos aparecerão aqui.
-
             </p>
 
         </div>
 
-
-        <!-- Cards das solicitacoes -->
-
+        <!-- Cards das solicitações pendentes -->
         <div class="row"
              th:unless="${#lists.isEmpty(pendentes)}">
-
 
             <div class="col s12 m6"
                  th:each="solicitacao : ${pendentes}">
 
-
                 <div class="card card-solicitacao">
-
 
                     <div class="card-content">
 
-
-                        <!-- Disciplina -->
-
                         <span class="card-title blue-text text-darken-2"
                               th:text="${solicitacao.disciplina.nome}">
-
                             Disciplina
-
                         </span>
 
-
-                        <!-- Status -->
-
-                        <span class="status-solicitacao
-                                     orange lighten-4
+                        <span class="status-solicitacao orange lighten-4
                                      orange-text text-darken-4">
-
                             Pendente
-
                         </span>
 
-
-                        <!-- Aluno -->
-
+                        <!-- Dados do aluno -->
                         <div class="info-ca">
 
                             <i class="material-icons blue-text">
@@ -277,9 +229,6 @@
                             </span>
 
                         </div>
-
-
-                        <!-- Matricula -->
 
                         <div class="info-ca">
 
@@ -293,9 +242,7 @@
 
                         </div>
 
-
-                        <!-- Data -->
-
+                        <!-- Data e horário -->
                         <div class="info-ca">
 
                             <i class="material-icons blue-text">
@@ -308,9 +255,6 @@
                             </span>
 
                         </div>
-
-
-                        <!-- Horario -->
 
                         <div class="info-ca">
 
@@ -327,86 +271,60 @@
 
                         </div>
 
-
-                        <!-- Assunto -->
-
+                        <!-- Assunto do atendimento -->
                         <strong>Assunto do atendimento:</strong>
 
                         <div class="assunto-solicitacao grey lighten-4"
                              th:text="${solicitacao.assunto}">
                         </div>
 
-
-                        <!-- Data de envio -->
-
-                        <p class="grey-text"
-                           style="font-size: 12px;"
-
+                        <p class="grey-text data-solicitacao"
                            th:text="${'Solicitado em: ' +
                                    #temporals.format(
                                    solicitacao.dataSolicitacao,
                                    'dd/MM/yyyy HH:mm')}">
                         </p>
 
-
                     </div>
 
-
-                    <!-- Acoes -->
-
+                    <!-- Ações da solicitação -->
                     <div class="card-action">
 
+                        <a th:href="@{/solicitacoes/{id}/aceitar(id=${solicitacao.id})}"
+                           class="btn green darken-2 waves-effect
+                                  waves-light botao-solicitacao">
 
-                        
+                            <i class="material-icons left">check</i>
+                            Aceitar solicitação
 
-                       <a th:href="@{/solicitacoes/{id}/aceitar(id=${solicitacao.id})}"
+                        </a>
 
-   class="btn green darken-2 waves-effect waves-light botao-solicitacao">
+                        <!-- Recusa exclusiva do administrador -->
+                        <form th:if="${isAdmin}"
+                              th:action="@{/solicitacoes/{id}/recusar(id=${solicitacao.id})}"
+                              method="post"
+                              class="form-recusa"
+                              onsubmit="return confirm('Deseja realmente recusar esta solicitação? Esta ação não poderá ser desfeita pela interface.');">
 
-    <i class="material-icons left">
-        check
-    </i>
+                            <button type="submit"
+                                    class="btn red darken-2 waves-effect waves-light">
 
-    Aceitar solicitação
+                                <i class="material-icons left">close</i>
+                                Recusar
 
-</a>
+                            </button>
 
-                        <!-- Recusar solicitacao - Somente administrador -->
-
-<form th:if="${isAdmin}"
-      th:action="@{/solicitacoes/{id}/recusar(id=${solicitacao.id})}"
-      method="post"
-      style="display: inline-block;"
-      onsubmit="return confirm('Deseja realmente recusar esta solicitação? Esta ação não poderá ser desfeita pela interface.');">
-
-    <button type="submit"
-            class="btn red darken-2 waves-effect waves-light">
-
-        <i class="material-icons left">
-            close
-        </i>
-
-        Recusar
-
-    </button>
-
-</form>
-
+                        </form>
 
                     </div>
-
 
                 </div>
 
-
             </div>
-
 
         </div>
 
-
         <!-- Atendimentos assumidos -->
-
         <h5 class="titulo-secao">
 
             <i class="material-icons green-text">
@@ -416,9 +334,6 @@
             Meus atendimentos assumidos
 
         </h5>
-
-
-        <!-- Nenhum atendimento assumido -->
 
         <div th:if="${#lists.isEmpty(assumidos)}"
              class="card-panel center grey lighten-4 mensagem-vazia">
@@ -431,39 +346,27 @@
 
         </div>
 
-
         <!-- Cards dos atendimentos assumidos -->
-
         <div class="row"
              th:unless="${#lists.isEmpty(assumidos)}">
-
 
             <div class="col s12 m6"
                  th:each="solicitacao : ${assumidos}">
 
-
                 <div class="card card-solicitacao">
 
-
                     <div class="card-content">
-
 
                         <span class="card-title blue-text text-darken-2"
                               th:text="${solicitacao.disciplina.nome}">
                         </span>
 
-
-                        <span class="status-solicitacao
-                                     green lighten-4
+                        <span class="status-solicitacao green lighten-4
                                      green-text text-darken-3">
-
                             Confirmado
-
                         </span>
 
-
                         <!-- Aluno -->
-
                         <div class="info-ca">
 
                             <i class="material-icons blue-text">
@@ -476,9 +379,7 @@
 
                         </div>
 
-
-                        <!-- Data -->
-
+                        <!-- Data e horário -->
                         <div class="info-ca">
 
                             <i class="material-icons blue-text">
@@ -491,9 +392,6 @@
                             </span>
 
                         </div>
-
-
-                        <!-- Horario -->
 
                         <div class="info-ca">
 
@@ -510,9 +408,7 @@
 
                         </div>
 
-
                         <!-- Sala -->
-
                         <div class="info-ca"
                              th:if="${solicitacao.sala != null}">
 
@@ -525,112 +421,89 @@
 
                         </div>
 
+                        <!-- Assunto do atendimento -->
+                        <strong>Assunto do atendimento:</strong>
 
-                        <!-- Assunto -->
+                        <div class="assunto-solicitacao grey lighten-4"
+                             th:text="${solicitacao.assunto}">
+                        </div>
 
-                       <!-- Assunto -->
+                        <!-- Prazo de cancelamento -->
+                        <div class="informacoes-cancelamento grey lighten-4">
 
-<strong>Assunto do atendimento:</strong>
+                            <p>
+                                <strong>Prazo de cancelamento:</strong>
+                            </p>
 
-<div class="assunto-solicitacao grey lighten-4"
-     th:text="${solicitacao.assunto}">
-</div>
+                            <p th:text="${#temporals.format(
+                                    solicitacao.dataAtendimento.minusDays(1),
+                                    'dd/MM/yyyy') + ' às 17:00'}">
+                            </p>
 
+                            <p th:if="${podeCancelarAtendimento[solicitacao.id]}"
+                               class="green-text text-darken-2">
 
-<!-- Prazo de cancelamento -->
+                                Cancelamento disponível.
 
-<div class="grey lighten-4"
-     style="padding: 12px;
-            border-radius: 6px;
-            margin-top: 15px;">
+                            </p>
 
-    <p>
-        <strong>Prazo de cancelamento:</strong>
-    </p>
+                            <p th:unless="${podeCancelarAtendimento[solicitacao.id]}"
+                               class="red-text text-darken-2">
 
-    <p th:text="${#temporals.format(
-            solicitacao.dataAtendimento.minusDays(1),
-            'dd/MM/yyyy') + ' às 17:00'}">
-    </p>
+                                Prazo de cancelamento encerrado.
 
-    <p th:if="${podeCancelarAtendimento[solicitacao.id]}"
-       class="green-text text-darken-2">
+                            </p>
 
-        Cancelamento disponível.
+                        </div>
 
-    </p>
+                        <!-- Cancelamento do atendimento -->
+                        <div class="acoes-cancelamento">
 
-    <p th:unless="${podeCancelarAtendimento[solicitacao.id]}"
-       class="red-text text-darken-2">
+                            <form th:if="${podeCancelarAtendimento[solicitacao.id]}"
+                                  th:action="@{/solicitacoes/{id}/cancelar(id=${solicitacao.id})}"
+                                  method="post"
+                                  onsubmit="return confirm('Deseja realmente cancelar este atendimento? A solicitação voltará para pendente e poderá ser aceita por outro professor.');">
 
-        Prazo de cancelamento encerrado.
+                                <button type="submit"
+                                        class="btn red darken-2 waves-effect
+                                               waves-light botao-cancelamento">
 
-    </p>
+                                    <i class="material-icons left">
+                                        cancel
+                                    </i>
 
-</div>
+                                    Cancelar atendimento
 
+                                </button>
 
-<!-- Cancelamento do atendimento -->
+                            </form>
 
-<div style="margin-top: 15px;">
+                            <button th:unless="${podeCancelarAtendimento[solicitacao.id]}"
+                                    type="button"
+                                    class="btn botao-cancelamento"
+                                    disabled>
 
-    <form th:if="${podeCancelarAtendimento[solicitacao.id]}"
-          th:action="@{/solicitacoes/{id}/cancelar(id=${solicitacao.id})}"
-          method="post"
-          onsubmit="return confirm('Deseja realmente cancelar este atendimento? A solicitação voltará para pendente e poderá ser aceita por outro professor.');">
+                                Prazo encerrado
 
-        <button type="submit"
-                class="btn red darken-2 waves-effect waves-light"
-                style="width: 100%;">
+                            </button>
 
-            <i class="material-icons left">
-                cancel
-            </i>
-
-            Cancelar atendimento
-
-        </button>
-
-    </form>
-
-    <button th:unless="${podeCancelarAtendimento[solicitacao.id]}"
-            type="button"
-            class="btn"
-            style="width: 100%;"
-            disabled>
-
-        Prazo encerrado
-
-    </button>
-
-</div>
-
+                        </div>
 
                     </div>
 
-
                 </div>
-
 
             </div>
 
-
         </div>
-
 
     </main>
 
-
-    <!-- Rodape -->
-
+    <!-- Rodapé -->
     <div th:replace="~{fragments/commons :: rodape}"></div>
 
-
-    <!-- Materialize JS -->
-
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/materialize/1.0.0/js/materialize.min.js">
-    </script>
-
+    <!-- JavaScript do Materialize -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/materialize/1.0.0/js/materialize.min.js"></script>
 
 </body>
 

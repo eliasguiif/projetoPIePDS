@@ -1,10 +1,10 @@
 package com.example.models;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
-import jakarta.persistence.Column;
+import jakarta.persistence.Id;
 
 @Entity
 public class Sala {
@@ -16,8 +16,11 @@ public class Sala {
     @Column(nullable = false, unique = true)
     private String nome;
 
+    // Salas são cadastradas inicialmente como inativas
     @Column(nullable = false)
     private boolean ativo = false;
+
+    // Getters e setters
 
     public Long getId() {
         return id;

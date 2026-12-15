@@ -1,43 +1,40 @@
 <!DOCTYPE html>
-<html lang="pt-BR"
-      xmlns:th="http://www.thymeleaf.org">
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
 
 <head>
     <meta charset="UTF-8">
-
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <title>Administração</title>
 
+    <!-- Ícones e estilos do Materialize -->
     <link rel="stylesheet"
           href="https://cdnjs.cloudflare.com/ajax/libs/materialize/1.0.0/css/materialize.min.css">
 
-    <link href="https://fonts.googleapis.com/icon?family=Material+Icons"
-          rel="stylesheet">
+    <link rel="stylesheet"
+          href="https://fonts.googleapis.com/icon?family=Material+Icons">
 </head>
 
 <body>
 
-<div th:replace="~{fragments/commons :: cabecalho}"></div>
-
-<div th:replace="~{fragments/commons :: menu}"></div>
+    <!-- Cabeçalho e menu -->
+    <div th:replace="~{fragments/commons :: cabecalho}"></div>
+    <div th:replace="~{fragments/commons :: menu}"></div>
 
     <main class="container">
 
         <h4>Administração</h4>
 
-        <p>Gerencie as disciplinas e salas disponíveis
-           para os Centros de Aprendizagem.</p>
+        <p>
+            Gerencie as disciplinas e salas disponíveis
+            para os Centros de Aprendizagem.
+        </p>
 
-        <!-- Mensagem de sucesso -->
-
+        <!-- Mensagens de retorno -->
         <div th:if="${mensagem}"
              class="card-panel green lighten-4 green-text text-darken-4"
              th:text="${mensagem}">
         </div>
-
-        <!-- Mensagem de erro -->
 
         <div th:if="${erro}"
              class="card-panel red lighten-4 red-text text-darken-4"
@@ -45,9 +42,7 @@
         </div>
 
         <!-- Gerenciamento de disciplinas -->
-
         <div class="card">
-
             <div class="card-content">
 
                 <span class="card-title">
@@ -55,13 +50,14 @@
                     Gerenciamento de disciplinas
                 </span>
 
-                <p>Cadastre e selecione as disciplinas
-                   disponíveis para alunos e professores.</p>
+                <p>
+                    Cadastre e selecione as disciplinas
+                    disponíveis para alunos e professores.
+                </p>
 
                 <br>
 
                 <!-- Cadastro de disciplina -->
-
                 <form th:action="@{/administrativo/disciplinas/cadastrar}"
                       method="post">
 
@@ -75,9 +71,7 @@
                                    maxlength="255"
                                    required>
 
-                            <label for="nome">
-                                Nome da disciplina
-                            </label>
+                            <label for="nome">Nome da disciplina</label>
 
                         </div>
 
@@ -102,18 +96,15 @@
                 <br>
 
                 <!-- Lista de disciplinas -->
-
                 <table class="highlight responsive-table">
 
                     <thead>
-
                         <tr>
                             <th>Disciplina</th>
                             <th>Status</th>
                             <th>Disponibilidade</th>
-                             <th>Ações</th>
+                            <th>Ações</th>
                         </tr>
-
                     </thead>
 
                     <tbody>
@@ -122,6 +113,7 @@
 
                             <td th:text="${disciplina.nome}"></td>
 
+                            <!-- Status da disciplina -->
                             <td>
 
                                 <span th:if="${disciplina.ativo}"
@@ -136,6 +128,7 @@
 
                             </td>
 
+                            <!-- Alteração de disponibilidade -->
                             <td>
 
                                 <form th:action="@{/administrativo/disciplinas/{id}/alterar-status(id=${disciplina.id})}"
@@ -148,7 +141,6 @@
                                     <div class="switch">
 
                                         <label>
-
                                             Não
 
                                             <input type="checkbox"
@@ -158,7 +150,6 @@
                                             <span class="lever"></span>
 
                                             Sim
-
                                         </label>
 
                                     </div>
@@ -166,32 +157,33 @@
                                 </form>
 
                             </td>
-<td>
 
-    <form th:action="@{/administrativo/disciplinas/{id}/excluir(id=${disciplina.id})}"
-          method="post"
-          onsubmit="return confirm('Deseja realmente excluir esta disciplina?')">
+                            <!-- Exclusão de disciplina -->
+                            <td>
 
-        <button type="submit"
-                class="btn-small red darken-2 waves-effect waves-light">
+                                <form th:action="@{/administrativo/disciplinas/{id}/excluir(id=${disciplina.id})}"
+                                      method="post"
+                                      onsubmit="return confirm('Deseja realmente excluir esta disciplina?')">
 
-            <i class="material-icons left">delete</i>
-            Excluir
+                                    <button type="submit"
+                                            class="btn-small red darken-2 waves-effect waves-light">
 
-        </button>
+                                        <i class="material-icons left">delete</i>
+                                        Excluir
 
-    </form>
+                                    </button>
 
-</td>
+                                </form>
+
+                            </td>
+
                         </tr>
 
+                        <!-- Lista de disciplinas vazia -->
                         <tr th:if="${#lists.isEmpty(disciplinas)}">
 
-                            <td colspan="4"
-                                class="center grey-text">
-
+                            <td colspan="4" class="center grey-text">
                                 Nenhuma disciplina cadastrada.
-
                             </td>
 
                         </tr>
@@ -201,189 +193,178 @@
                 </table>
 
             </div>
-
         </div>
 
         <!-- Gerenciamento de salas -->
-
         <div class="card">
+            <div class="card-content">
 
-            <!-- Gerenciamento de salas -->
+                <span class="card-title">
+                    <i class="material-icons left">meeting_room</i>
+                    Gerenciamento de salas
+                </span>
 
-<div class="card">
+                <p>
+                    Cadastre e selecione as salas disponíveis
+                    para os Centros de Aprendizagem.
+                </p>
 
-    <div class="card-content">
+                <br>
 
-        <span class="card-title">
-            <i class="material-icons left">meeting_room</i>
-            Gerenciamento de salas
-        </span>
+                <!-- Cadastro de sala -->
+                <form th:action="@{/administrativo/salas/cadastrar}"
+                      method="post">
 
-        <p>Cadastre e selecione as salas disponíveis
-           para os Centros de Aprendizagem.</p>
+                    <div class="row">
 
-        <br>
+                        <div class="input-field col s12 m9">
 
-        <!-- Cadastro de sala -->
+                            <input type="text"
+                                   id="nomeSala"
+                                   name="nome"
+                                   maxlength="255"
+                                   required>
 
-        <form th:action="@{/administrativo/salas/cadastrar}"
-              method="post">
+                            <label for="nomeSala">Nome da sala</label>
 
-            <div class="row">
+                        </div>
 
-                <div class="input-field col s12 m9">
+                        <div class="input-field col s12 m3">
 
-                    <input type="text"
-                           id="nomeSala"
-                           name="nome"
-                           maxlength="255"
-                           required>
+                            <button type="submit"
+                                    class="btn blue darken-2 waves-effect waves-light">
 
-                    <label for="nomeSala">
-                        Nome da sala
-                    </label>
+                                <i class="material-icons left">add</i>
+                                Cadastrar
 
-                </div>
+                            </button>
 
-                <div class="input-field col s12 m3">
+                        </div>
 
-                    <button type="submit"
-                            class="btn blue darken-2 waves-effect waves-light">
+                    </div>
 
-                        <i class="material-icons left">add</i>
-                        Cadastrar
+                </form>
 
-                    </button>
+                <div class="divider"></div>
 
-                </div>
+                <br>
+
+                <!-- Lista de salas -->
+                <table class="highlight responsive-table">
+
+                    <thead>
+                        <tr>
+                            <th>Sala</th>
+                            <th>Status</th>
+                            <th>Disponibilidade</th>
+                            <th>Horários</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        <tr th:each="sala : ${salas}">
+
+                            <td th:text="${sala.nome}"></td>
+
+                            <!-- Status da sala -->
+                            <td>
+
+                                <span th:if="${sala.ativo}"
+                                      class="green-text text-darken-2">
+                                    Habilitada
+                                </span>
+
+                                <span th:unless="${sala.ativo}"
+                                      class="grey-text text-darken-2">
+                                    Desabilitada
+                                </span>
+
+                            </td>
+
+                            <!-- Alteração de disponibilidade -->
+                            <td>
+
+                                <form th:action="@{/administrativo/salas/{id}/alterar-status(id=${sala.id})}"
+                                      method="post">
+
+                                    <input type="hidden"
+                                           name="ativo"
+                                           th:value="${!sala.ativo}">
+
+                                    <div class="switch">
+
+                                        <label>
+                                            Não
+
+                                            <input type="checkbox"
+                                                   th:checked="${sala.ativo}"
+                                                   onchange="this.form.requestSubmit()">
+
+                                            <span class="lever"></span>
+
+                                            Sim
+                                        </label>
+
+                                    </div>
+
+                                </form>
+
+                            </td>
+
+                            <!-- Configuração de horários -->
+                            <td>
+
+                                <a th:href="@{/administrativo/salas/{id}/horarios(id=${sala.id})}"
+                                   class="btn-small blue darken-2 waves-effect waves-light">
+
+                                    <i class="material-icons left">schedule</i>
+                                    Configurar horários
+
+                                </a>
+
+                            </td>
+
+                            <!-- Exclusão de sala -->
+                            <td>
+
+                                <form th:action="@{/administrativo/salas/{id}/excluir(id=${sala.id})}"
+                                      method="post"
+                                      onsubmit="return confirm('Deseja realmente excluir esta sala e todos os seus horários cadastrados?')">
+
+                                    <button type="submit"
+                                            class="btn-small red darken-2 waves-effect waves-light">
+
+                                        <i class="material-icons left">delete</i>
+                                        Excluir
+
+                                    </button>
+
+                                </form>
+
+                            </td>
+
+                        </tr>
+
+                        <!-- Lista de salas vazia -->
+                        <tr th:if="${#lists.isEmpty(salas)}">
+
+                            <td colspan="5" class="center grey-text">
+                                Nenhuma sala cadastrada.
+                            </td>
+
+                        </tr>
+
+                    </tbody>
+
+                </table>
 
             </div>
-
-        </form>
-
-        <div class="divider"></div>
-
-        <br>
-
-        <!-- Lista de salas -->
-
-        <table class="highlight responsive-table">
-
-            <thead>
-
-                <tr>
-                    <th>Sala</th>
-                    <th>Status</th>
-                    <th>Disponibilidade</th>
-                    <th>Horários</th>
-                    <th>Ações</th>
-                </tr>
-
-            </thead>
-
-            <tbody>
-
-                <tr th:each="sala : ${salas}">
-
-                    <td th:text="${sala.nome}"></td>
-
-                    <td>
-
-                        <span th:if="${sala.ativo}"
-                              class="green-text text-darken-2">
-                            Habilitada
-                        </span>
-
-                        <span th:unless="${sala.ativo}"
-                              class="grey-text text-darken-2">
-                            Desabilitada
-                        </span>
-
-                    </td>
-
-                    <td>
-
-                        <form th:action="@{/administrativo/salas/{id}/alterar-status(id=${sala.id})}"
-                              method="post">
-
-                            <input type="hidden"
-                                   name="ativo"
-                                   th:value="${!sala.ativo}">
-
-                            <div class="switch">
-
-                                <label>
-
-                                    Não
-
-                                    <input type="checkbox"
-                                           th:checked="${sala.ativo}"
-                                           onchange="this.form.requestSubmit()">
-
-                                    <span class="lever"></span>
-
-                                    Sim
-
-                                </label>
-
-                            </div>
-
-                        </form>
-
-                    </td>
-<td>
-
-    <a th:href="@{/administrativo/salas/{id}/horarios(id=${sala.id})}"
-       class="btn-small blue darken-2 waves-effect waves-light">
-
-        <i class="material-icons left">schedule</i>
-        Configurar horários
-
-    </a>
-
-</td>
-<td>
-
-    <form th:action="@{/administrativo/salas/{id}/excluir(id=${sala.id})}"
-          method="post"
-          onsubmit="return confirm('Deseja realmente excluir esta sala e todos os seus horários cadastrados?')">
-
-        <button type="submit"
-                class="btn-small red darken-2 waves-effect waves-light">
-
-            <i class="material-icons left">delete</i>
-            Excluir
-
-        </button>
-
-    </form>
-
-</td>
-                </tr>
-
-                <tr th:if="${#lists.isEmpty(salas)}">
-
-                    <td colspan="5"
-                        class="center grey-text">
-
-                        Nenhuma sala cadastrada.
-
-                    </td>
-
-                </tr>
-
-            </tbody>
-
-        </table>
-
-    </div>
-
-</div>
-
         </div>
 
-        <a th:href="@{/}"
-           class="btn grey darken-2">
+        <!-- Retorno à página inicial -->
+        <a th:href="@{/}" class="btn grey darken-2">
 
             <i class="material-icons left">arrow_back</i>
             Voltar
@@ -394,10 +375,11 @@
 
     </main>
 
-<div th:replace="~{fragments/commons :: rodape}"></div>
+    <!-- Rodapé -->
+    <div th:replace="~{fragments/commons :: rodape}"></div>
 
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/materialize/1.0.0/js/materialize.min.js">
-    </script>
+    <!-- JavaScript do Materialize -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/materialize/1.0.0/js/materialize.min.js"></script>
 
 </body>
 

@@ -3,15 +3,15 @@ package com.example.models;
 import java.time.DayOfWeek;
 import java.time.LocalTime;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
-import jakarta.persistence.Column;
-import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
-import jakarta.persistence.Enumerated;
-import jakarta.persistence.EnumType;
+import jakarta.persistence.ManyToOne;
 
 @Entity
 public class CentroAprendizagem {
@@ -20,6 +20,7 @@ public class CentroAprendizagem {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    // Relacionamentos do CA
     @ManyToOne(optional = false)
     @JoinColumn(name = "responsavel_id", nullable = false)
     private Usuario responsavel;
@@ -32,6 +33,7 @@ public class CentroAprendizagem {
     @JoinColumn(name = "sala_id", nullable = false)
     private Sala sala;
 
+    // Horário semanal do CA
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private DayOfWeek diaSemana;
@@ -42,14 +44,15 @@ public class CentroAprendizagem {
     @Column(nullable = false)
     private LocalTime horaFim;
 
+    // Limite de alunos por ocorrência
     @Column(nullable = false)
     private int limiteAlunos;
 
+    // CAs são cadastrados inicialmente como ativos
     @Column(nullable = false)
     private boolean ativo = true;
 
-
-    // Getters e Setters
+    // Getters e setters
 
     public Long getId() {
         return id;
